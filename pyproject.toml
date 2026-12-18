@@ -1,0 +1,32 @@
+[project]
+name = "quantrag"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "CandyButche27", email = "srivastavaaryaman555@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "cvxpy>=1.9.4",
+    "faiss-cpu>=1.16.1",
+    "langchain>=1.5.2",
+    "langchain-openai>=1.8.7",
+    "lxml>=6.2.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pdfplumber>=0.11.11",
+    "pydantic>=2.14.4",
+    "rank-bm25>=0.2.2",
+    "requests>=2.34.2",
+    "scipy>=1.18.1",
+    "sentence-transformers>=6.3.0",
+    "yfinance>=1.8.0",
+]
+
+[project.scripts]
+quantrag = "quantrag:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
