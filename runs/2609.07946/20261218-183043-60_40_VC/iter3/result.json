@@ -1,0 +1,10 @@
+{
+ "ran": true,
+ "unit_failures": [
+  "weights sum above 1 (leverage), max 1.0119",
+  "window 2005-11-01..2025-12-31 does not match spec 2006-01-01..2026-01-01"
+ ],
+ "lookahead_failures": [],
+ "metrics": null,
+ "error": null
+}

@@ -1,0 +1,130 @@
+{
+ "objective": "Implement and backtest the 60/40 VC (volatility-controlled 60/40 stock/bond) portfolio as reported in Table 1 of the paper, using SPY, AGG, GLD, and cash over 2006-01-01 to 2026-01-01, monthly rebalancing, long-only, no leverage, net of 5 bps trading costs.",
+ "equations": [
+  "c_t = 1 - (w^spy_t + w^agg_t + w^gld_t) — cash weight is one minus total noncash weight (S2.1, A1).",
+  "V_t = V_{t-1} ( sum_{i=1}^{3} w^i_{t-1} (1 + r^i_t) + c_{t-1} (1 + r^rf_t) ) — non-rebalance-day portfolio value update (A1).",
+  "(w_t)_i = (V_{t-1}/V_t) w^i_{t-1} (1 + r^i_t), i=1,2,3 — drifted noncash weights after returns (A1).",
+  "\\hat{w}_t = (\\sigma^{tgt}/\\sigma_t) w^{tgt} if \\sigma_t > \\sigma^{tgt}, else \\hat{w}_t = w^{tgt} — volatility-controlled target weights (Eq. 1, S2.3).",
+  "c_t = 0 if \\sigma_t \\le \\sigma^{tgt}, else c_t = 1 - \\sigma^{tgt}/\\sigma_t — cash weight of volatility-controlled portfolio (S2.3).",
+  "\\sigma_t = \\sqrt{252} \\cdot \\mathrm{std}(\\text{benchmark daily returns over trailing 11 trading days}) — estimated benchmark volatility (S2.3).",
+  "\\text{trading cost} = (s/2) \\sum_{i=1}^{3} |\\hat{w}^i_t - w^i_t| V_t — cost deducted from cash at rebalance (A1).",
+  "\\text{turnover of a rebalance} = \\tfrac{1}{2} \\sum_{i=1}^{3} |\\hat{w}^i_t - w^i_t| — half total traded fraction (A1).",
+  "\\text{annualized turnover} = 252 \\cdot \\text{average daily turnover} — annualization (A1, S2.6).",
+  "\\text{CAGR} = (V_T/V_0)^{1/\\text{years}} - 1 — annualized return (S2.6).",
+  "\\text{annualized volatility} = \\mathrm{std}(\\text{daily returns}) \\cdot \\sqrt{252} — annualized volatility (S2.6).",
+  "\\text{Sharpe} = (\\text{CAGR} - \\text{CAGR of compounded fed funds rate}) / \\text{annualized volatility} — geometric Sharpe ratio (S2.6).",
+  "\\text{max DD} = \\text{largest peak-to-trough percentage decline of portfolio value} — maximum drawdown (S2.6).",
+  "\\text{mean DD} = \\text{average percentage decline from running peak over time} — mean drawdown (S2.6)."
+ ],
+ "algorithm": [
+  "1. Load daily adjusted close prices for SPY, AGG, GLD from Yahoo Finance over 2006-01-01 to 2026-01-01. Load FRED series DFF (federal funds rate) and CPILFESL (core CPI) over the same period. (S2.5)",
+  "2. Compute daily simple returns r^i_t for each asset i in {SPY, AGG, GLD} from adjusted close prices. Compute daily risk-free rate r^rf_t from DFF (federal funds rate expressed per trading day). (A1, S2.5)",
+  "3. Initialize portfolio value V_0 = 1. Initialize noncash weights w_0 = w^tgt = (0.6, 0.4, 0.0) for the 60/40 VC portfolio. (S2.1, S2.2)",
+  "4. For each trading day t = 1, 2, ...:",
+  "   4a. If t is NOT a rebalance day: update portfolio value V_t = V_{t-1} ( sum_{i=1}^{3} w^i_{t-1} (1 + r^i_t) + c_{t-1} (1 + r^rf_t) ). Update drifted weights (w_t)_i = (V_{t-1}/V_t) w^i_{t-1} (1 + r^i_t). (A1)",
+  "   4b. If t IS a rebalance day (last trading day of each month): first apply the non-rebalance-day update to get pre-trade V_t and drifted weights w_t. Then compute the benchmark's estimated volatility \\sigma_t as the annualized empirical standard deviation of the benchmark's daily returns over a trailing window of 11 trading days, multiplied by sqrt(252). (S2.3)",
+  "   4c. Compute target weights: if \\sigma_t > \\sigma^{tgt}, set \\hat{w}_t = (\\sigma^{tgt}/\\sigma_t) w^tgt; else set \\hat{w}_t = w^tgt. Set cash weight c_t = 0 if \\sigma_t <= \\sigma^{tgt}, else c_t = 1 - \\sigma^{tgt}/\\sigma_t. (Eq. 1, S2.3)",
+  "   4d. Trade to target: compute total traded fraction sum_{i=1}^{3} |\\hat{w}^i_t - w^i_t|. Compute trading cost = (s/2) * sum_{i=1}^{3} |\\hat{w}^i_t - w^i_t| * V_t. Deduct trading cost from cash. Post-trade value = pre-trade value - trading cost. Recompute post-trade weights using updated portfolio value. (A1)",
+  "   4e. Record turnover for the rebalance: (1/2) * sum_{i=1}^{3} |\\hat{w}^i_t - w^i_t|. (A1)",
+  "5. After the full simulation, compute performance metrics from the portfolio value time series: CAGR, annualized volatility, Sharpe ratio (geometric, excess over compounded federal funds rate), maximum drawdown, mean drawdown, and annualized turnover. (S2.6)",
+  "6. Report results and compare against Table 1 values: Return 7.1%, Volatility 7.4%, Sharpe 0.71, Max DD 16.9%, Mean DD 2.6%, Turnover 85.0%."
+ ],
+ "data": [
+  "SPY, AGG, GLD daily adjusted close prices from Yahoo Finance, 2006-01-01 to 2026-01-01. (S2.5)",
+  "FRED series DFF (federal funds rate), 2006-01-01 to 2026-01-01. (S2.5)",
+  "FRED series CPILFESL (core CPI), 2006-01-01 to 2026-01-01. (S2.5)"
+ ],
+ "params": [
+  {
+   "name": "w^tgt",
+   "value": "(0.6, 0.4, 0.0)",
+   "source": "S2.2 (60/40 benchmark target weights)"
+  },
+  {
+   "name": "\\sigma^{tgt}",
+   "value": "7% annualized",
+   "source": "S3 (common volatility target for all portfolios)"
+  },
+  {
+   "name": "volatility estimation window",
+   "value": "11 trading days",
+   "source": "S2.3"
+  },
+  {
+   "name": "annualization factor for volatility",
+   "value": "sqrt(252)",
+   "source": "S2.3"
+  },
+  {
+   "name": "rebalance frequency",
+   "value": "monthly, on the last trading day of each month",
+   "source": "S2.3"
+  },
+  {
+   "name": "trading cost (spread)",
+   "value": "5 basis points (s = 0.0005)",
+   "source": "S2.5, A1"
+  },
+  {
+   "name": "half-spread",
+   "value": "2.5 basis points (s/2)",
+   "source": "S2.5, A1"
+  },
+  {
+   "name": "trading days per year",
+   "value": "252",
+   "source": "S2.1, S2.6"
+  },
+  {
+   "name": "initial portfolio value V_0",
+   "value": "1",
+   "source": "S2.1"
+  },
+  {
+   "name": "evaluation period",
+   "value": "2006-01-01 to 2026-01-01",
+   "source": "S2.5"
+  },
+  {
+   "name": "assets",
+   "value": "SPY, AGG, GLD, plus cash",
+   "source": "S2.5"
+  },
+  {
+   "name": "long-only constraint",
+   "value": "w^i >= 0 for all i",
+   "source": "S2.1"
+  },
+  {
+   "name": "no leverage constraint",
+   "value": "sum of noncash weights <= 1",
+   "source": "S2.1"
+  }
+ ],
+ "metrics": [
+  "Return (CAGR): (V_T/V_0)^(1/years) - 1. (S2.6)",
+  "Volatility: std(daily returns) * sqrt(252). (S2.6)",
+  "Sharpe: (CAGR - CAGR of compounded federal funds rate) / annualized volatility. (S2.6)",
+  "Max DD: largest peak-to-trough percentage decline in portfolio value. (S2.6)",
+  "Mean DD: average percentage decline from running peak over time. (S2.6)",
+  "Turnover: 0.5 * sum(abs(change in non-cash weights)), averaged over trading days and annualized. (S2.6)"
+ ],
+ "assumptions": [
+  "The paper does not specify the exact method for computing the daily risk-free rate from the DFF series. Default: use DFF/252 as the daily risk-free rate, or use the DFF rate directly as the daily rate if DFF is already expressed as an annualized rate. (A1)",
+  "The paper does not specify how to handle the first 11 trading days of the simulation when the trailing 11-day volatility window is not yet full. Default: use the available data (expanding window) or start the simulation after the first 11 days. (S2.3)",
+  "The paper does not specify the exact timing of the rebalance (e.g., whether the rebalance occurs at the close of the last trading day of the month). Default: rebalance at the close of the last trading day of each month. (S2.3)",
+  "The paper does not specify how to handle the initial weights before the first rebalance. Default: initialize with the target weights w^tgt. (S2.2)",
+  "The paper does not specify the exact method for computing the compounded federal funds rate for the Sharpe ratio. Default: compound the daily risk-free rate over the simulation period to get the total risk-free return, then annualize. (S2.6)",
+  "The paper does not specify whether the volatility-controlled portfolio uses the benchmark's daily returns (including cash) or the noncash assets only for volatility estimation. Default: use the benchmark's daily returns (the fixed-weight portfolio's returns, which have no cash). (S2.3)",
+  "The paper does not specify the exact method for computing the benchmark's daily returns for volatility estimation. Default: use the daily returns of the fixed-weight benchmark portfolio, computed as the weighted sum of asset returns with target weights. (S2.3)"
+ ],
+ "open_questions": [
+  "What is the exact method for converting the DFF series to a daily risk-free rate? (A1)",
+  "How should the simulation handle the initial period before the 11-day volatility window is full? (S2.3)",
+  "What is the exact timing of the rebalance (e.g., at close, at open)? (S2.3)",
+  "How should the initial weights be set before the first rebalance? (S2.2)",
+  "What is the exact method for computing the compounded federal funds rate for the Sharpe ratio? (S2.6)",
+  "Does the volatility estimation use the benchmark's daily returns including or excluding cash? (S2.3)",
+  "How are the benchmark's daily returns computed for volatility estimation? (S2.3)"
+ ]
+}

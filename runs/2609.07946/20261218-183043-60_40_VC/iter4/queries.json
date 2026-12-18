@@ -1,0 +1,12 @@
+[
+ "volatility-controlled 60/40 portfolio target weights cash weight equation 1 sigma_tgt sigma_t",
+ "60/40 VC portfolio trailing 11 trading day volatility estimation window warm-up initial period",
+ "portfolio accounting daily update weights drift rebalance trading cost deduction cash weight",
+ "trading cost model half-spread 5 basis points L1 turnover rebalance deduction from cash",
+ "federal funds rate DFF daily risk-free rate conversion compounding Sharpe ratio excess return",
+ "rebalance timing last trading day of month close target weights drift between rebalances",
+ "performance metrics CAGR annualized volatility Sharpe maximum drawdown mean drawdown turnover definitions",
+ "60/40 VC portfolio Table 1 results return 7.1 volatility 7.4 Sharpe 0.71 turnover 85",
+ "simulation start date 2006-01-01 end date 2026-01-01 data availability warm-up period handling",
+ "volatility-controlled portfolio weights sum constraint no leverage cash weight noncash weights sum at most 1"
+]

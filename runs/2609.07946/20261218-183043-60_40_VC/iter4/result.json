@@ -1,0 +1,18 @@
+{
+ "ran": true,
+ "unit_failures": [],
+ "lookahead_failures": [
+  "look-ahead: rerun on data truncated at 2017-12-28 differs from full run by 0.0029"
+ ],
+ "metrics": {
+  "r": 0.07113299003009432,
+  "r_e": 0.05272203194369096,
+  "sigma": 0.07376930970336024,
+  "MDD": 0.16921524495730722,
+  "TO": 0.8485012982629809,
+  "SR": 0.7146878851882417,
+  "LQ": 0.3499921780705373,
+  "days": 5031
+ },
+ "error": null
+}
