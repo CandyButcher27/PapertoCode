@@ -1,0 +1,9 @@
+{
+ "arxiv_id": "2610.36491",
+ "source": "latexml",
+ "sections": 98,
+ "elements": 244,
+ "parents": 99,
+ "children": 283,
+ "embed_model": "BAAI/bge-small-en-v1.5"
+}
