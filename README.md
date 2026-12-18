@@ -9,10 +9,16 @@ It answers one question per run: given only the paper, can an LLM reproduce the 
 | Paper | Target | Model | Pass@1 | SR (ours / paper) | Iterations |
 |---|---|---|---|---|---|
 | [2610.36491](https://arxiv.org/abs/2610.36491) | SPY/AGG/GLD equal weights | DeepSeek-V4.1-Flash | yes | 0.676 / 0.68 | 1 |
+| [2610.36491](https://arxiv.org/abs/2610.36491) | SPY/AGG 60/40 fixed weights | DeepSeek-V4.1-Flash | yes | 0.514 / 0.52 | 1 |
 
-Full metrics for that run (paper values in brackets): return 0.080 (0.08), volatility 0.092 (0.09), max drawdown 0.236 (0.24), turnover 0.142 (0.17), Sharpe 0.676 (0.68), lower-quartile yearly Sharpe 0.505 (0.49). The run, including the generated `strategy.py` and the specification it was written from, is in [`runs/2610.36491/`](runs/2610.36491/).
+Full metrics (paper values in brackets):
 
-This is one target, and the simplest strategy in the paper. It shows the pipeline works end to end, not that it reproduces papers in general.
+- Equal weights: return 0.080 (0.08), volatility 0.092 (0.09), max drawdown 0.236 (0.24), turnover 0.142 (0.17), Sharpe 0.676 (0.68), lower-quartile yearly Sharpe 0.505 (0.49).
+- 60/40: return 0.077 (0.07), volatility 0.114 (0.10), max drawdown 0.354 (0.30), turnover 0.106 (0.12), Sharpe 0.514 (0.52), lower-quartile yearly Sharpe 0.136 (0.13).
+
+Each run, including the generated `strategy.py` and the specification it was written from, is in [`runs/2610.36491/`](runs/2610.36491/).
+
+These are the two simplest strategies in the paper. It shows the pipeline works end to end, not that it reproduces papers in general.
 
 ## How it works
 
@@ -53,7 +59,7 @@ The paper's reported numbers live in `gold/<arxiv_id>.json`. They are copied by 
 }
 ```
 
-`gold/2610.36491.json` has two more targets not yet run: SPY/AGG 60/40 fixed weights and SPY buy-and-hold with 8% volatility control.
+`gold/2610.36491.json` has one more target not yet run: SPY buy-and-hold with 8% volatility control.
 
 ## Running it
 
