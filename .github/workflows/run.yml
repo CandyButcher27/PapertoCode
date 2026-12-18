@@ -1,0 +1,61 @@
+name: run
+
+on:
+  workflow_dispatch:
+    inputs:
+      arxiv_id:
+        default: "2610.36491"
+      target:
+        default: "SPY/AGG/GLD equal weights"
+      max_iters:
+        default: "4"
+
+concurrency: run-${{ github.ref }}
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ARXIV_ID: ${{ inputs.arxiv_id }}
+      TARGET: ${{ inputs.target }}
+      MAX_ITERS: ${{ inputs.max_iters }}
+      DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+      QUANTRAG_MODEL: deepinfra:deepseek-ai/DeepSeek-V4.1-Flash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('quantrag/ingest.py', 'quantrag/retrieve.py') }}
+      - uses: actions/cache@v4
+        with:
+          path: data_cache
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+      - run: uv sync --locked
+      - if: hashFiles(format('kb/{0}/docmap.json', env.ARXIV_ID)) == ''
+        run: uv run python -m quantrag ingest "$ARXIV_ID"
+      - run: uv run python -m quantrag run "$ARXIV_ID" --target "$TARGET" --max-iters "$MAX_ITERS" | tee summary.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            runs/
+            summary.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add runs
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: add run results for $ARXIV_ID ($TARGET)"
+          git pull --rebase
+          git push
