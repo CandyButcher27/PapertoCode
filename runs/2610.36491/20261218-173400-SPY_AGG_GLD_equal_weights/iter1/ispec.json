@@ -1,0 +1,133 @@
+{
+ "objective": "Implement and backtest the SPY/AGG/GLD equal-weight portfolio (monthly rebalanced, long-only, no leverage, 5 bps half-spread, cash earns FFR) over 2005-01-01 to 2025-01-01, and report the six evaluation metrics (r, sigma, MDD, TO, SR, LQ) as in Table 30 (full window row 'SPY/AGG/GLD, Equal weights').",
+ "equations": [
+  "w = 1/n  — equal-weight portfolio weight vector (Eq. 1, §3.2.1).",
+  "v_t = 1^T h_t + c_t,  w_t = h_t / v_t  — NAV and portfolio weights (§6.1.2).",
+  "h_{t+1} = diag(1 + r_t) h_t,  c_{t+1} = (1 + r_{f,t}) c_t  — daily drift of holdings and cash (Eq. 25, §6.1.2).",
+  "tau_t = 0.5 * ||w_t - w_pre||_1  — turnover on a trading day (Eq. 26, §6.1.2).",
+  "cost = kappa * tau_t * v_t, kappa = 5e-4  — transaction cost deducted from cash (§6.1.2, Table 3).",
+  "r_e = (prod_{t=1}^T (1+r_{p,t})/(1+r_{f,t}))^{252/T} - 1  — annualized geometric excess return (Eq. 27, §6.1.3).",
+  "sigma = (252/T * sum_{t=1}^T (r_{p,t} - rbar_p)^2)^{1/2}, rbar_p = (1/T) sum r_{p,t}  — annualized realized volatility (Eq. 27, §6.1.3).",
+  "MDD = max_{1<=t<=T} D_t, D_t = max_{1<=tau<=t} (V_tau - V_t)/V_tau  — maximum drawdown (Eq. 28, §6.1.3).",
+  "SR = r_e / sigma  — Sharpe ratio (Eq. 28, §6.1.3).",
+  "LQ = Q_{0.25}({SR_y}_y)  — lower quartile of per-calendar-year annualized Sharpe ratios (Eq. 28, §6.1.3).",
+  "TO = average over calendar years of sum_{t in y} tau_t  — average annual turnover (§6.1.3)."
+ ],
+ "algorithm": [
+  "1. Load daily adjusted close prices for SPY, AGG, GLD from Yahoo Finance via yfinance (§6.1.1). Load the federal funds rate series from FRED via fredapi (§6.1.1).",
+  "2. Convert prices to daily simple returns r_t for each asset. Align all series on the backtest trading calendar.",
+  "3. Set backtest window: 2005-01-01 to 2025-01-01, T = 5,032 trading days (§6.1.2, Table 3).",
+  "4. Set target weights w_target = (1/3, 1/3, 1/3) for (SPY, AGG, GLD) (Eq. 1, §3.2.1).",
+  "5. Set rebalance frequency = monthly (Table 3). Determine the set of monthly trading days (trading_days).",
+  "6. Initialize holdings h_0 = w_target * v_0 with v_0 = 1 (or any positive NAV), cash c_0 = 0. Initialize navs and composition arrays of length T.",
+  "7. For each day i in 0..T-1:",
+  "   7a. cash *= 1.0 + ffr[i]  (cash accrues at FFR).",
+  "   7b. holdings *= 1.0 + returns[i]  (holdings drift with realized returns).",
+  "   7c. holdings *= universe[i]  (mask assets not yet investable; for SPY/AGG/GLD all are listed before 2005-01-01, so universe[i] = 1 for all i).",
+  "   7d. nav = cash + holdings.sum().",
+  "   7e. weights = holdings / nav.",
+  "   7f. If i in trading_days:",
+  "        - w_new = w_target  (equal weights, rebalanced to target).",
+  "        - turnover = 0.5 * np.abs(w_new - weights).sum().",
+  "        - cash = (1.0 - w_new.sum() - spread * turnover) * nav, with spread = 5e-4.",
+  "        - holdings = w_new * nav.",
+  "        - weights = w_new.",
+  "   7g. navs[i] = nav; composition[i] = weights.",
+  "8. Compute daily portfolio returns r_{p,t} from navs: r_{p,t} = navs[t]/navs[t-1] - 1 (with navs[-1] = initial NAV).",
+  "9. Compute the six metrics using the equations above: r_e, sigma, MDD, SR, TO, LQ.",
+  "10. Report metrics and compare to Table 30 full-window row for SPY/AGG/GLD equal weights: r=0.08, sigma=0.09, MDD=0.24, TO=0.17, SR=0.68, LQ=0.49."
+ ],
+ "data": [
+  "SPY daily adjusted close prices from Yahoo Finance via yfinance (§6.1.1).",
+  "AGG daily adjusted close prices from Yahoo Finance via yfinance (§6.1.1).",
+  "GLD daily adjusted close prices from Yahoo Finance via yfinance (§6.1.1).",
+  "Federal funds rate (FFR) daily series from FRED via fredapi (§6.1.1, Table 3).",
+  "Backtest window: 2005-01-01 to 2025-01-01, T = 5,032 trading days (§6.1.2, Table 3).",
+  "Asset listing dates: SPY 1993-01-22, AGG 2003-09-29, GLD 2004-11-19 (Table 26). All three are listed before the backtest start, so no universe masking is needed.",
+  "Minimum history before an asset is investable: H_min = 126 trading days (Table 3). Not binding for SPY/AGG/GLD."
+ ],
+ "params": [
+  {
+   "name": "w_target",
+   "value": "(1/3, 1/3, 1/3) for (SPY, AGG, GLD)",
+   "source": "Eq. 1, §3.2.1; §6.4 (equal-weight SPY/AGG/GLD)"
+  },
+  {
+   "name": "sigma_tgt",
+   "value": "8% annual",
+   "source": "Table 3, §6.1.4"
+  },
+  {
+   "name": "t_freq",
+   "value": "monthly",
+   "source": "Table 3, §6.1.4"
+  },
+  {
+   "name": "kappa (spread)",
+   "value": "5e-4 (5 bps half-spread)",
+   "source": "Table 3, §6.1.2"
+  },
+  {
+   "name": "r_f",
+   "value": "FFR (federal funds rate)",
+   "source": "Table 3, §6.1.2"
+  },
+  {
+   "name": "T",
+   "value": "5,032 trading days",
+   "source": "Table 3, §6.1.2"
+  },
+  {
+   "name": "W_backtest",
+   "value": "2005-01-01 to 2025-01-01",
+   "source": "Table 3, §6.1.2"
+  },
+  {
+   "name": "H_min",
+   "value": "126 trading days",
+   "source": "Table 3, §6.1.2"
+  },
+  {
+   "name": "annualization factor",
+   "value": "252",
+   "source": "Eq. 27, §6.1.3"
+  },
+  {
+   "name": "LQ quantile",
+   "value": "0.25",
+   "source": "Eq. 28, §6.1.3"
+  }
+ ],
+ "metrics": [
+  "r_e: annualized geometric excess return (Eq. 27, §6.1.3).",
+  "sigma: annualized realized volatility (Eq. 27, §6.1.3).",
+  "MDD: maximum drawdown (Eq. 28, §6.1.3).",
+  "SR: Sharpe ratio = r_e / sigma (Eq. 28, §6.1.3).",
+  "TO: average annual turnover (Eq. 28, §6.1.3).",
+  "LQ: lower quartile (25th percentile) of per-calendar-year annualized Sharpe ratios (Eq. 28, §6.1.3)."
+ ],
+ "assumptions": [
+  "The paper does not specify the exact monthly rebalance day (e.g., first trading day of month, last trading day, or month-end). Default: rebalance on the first trading day of each calendar month.",
+  "The paper does not specify how to handle the initial NAV. Default: v_0 = 1.0.",
+  "The paper does not specify whether the FFR series is daily or monthly. Default: use the daily effective federal funds rate (DFF) from FRED, forward-filled to trading days.",
+  "The paper does not specify the exact return type (simple vs. log) for the backtest drift. Eq. 25 uses (1 + r_t), implying simple returns. Default: simple daily returns.",
+  "The paper does not specify how to compute the per-year Sharpe ratio for LQ (e.g., using daily returns within the calendar year, annualized). Default: compute annualized Sharpe ratio within each calendar year using the same formula as SR but restricted to that year's daily returns.",
+  "The paper does not specify whether the risk-free rate is subtracted daily or annually for the excess return. Eq. 27 uses the ratio (1+r_{p,t})/(1+r_{f,t}) daily. Default: follow Eq. 27 exactly.",
+  "The paper does not specify the exact start date for the first rebalance. Default: rebalance on the first trading day of the backtest window (2005-01-03 or the first available trading day).",
+  "The paper does not specify whether dividends are reinvested. Appendix D states the backtest assumes dividends reinvested (Acc share classes). Default: use adjusted close prices, which implicitly reinvest dividends.",
+  "The paper does not specify the exact source for the FFR series (e.g., DFF, FEDFUNDS). Default: use DFF (daily) from FRED.",
+  "The paper does not specify how to handle non-trading days or holidays. Default: use the intersection of trading days for SPY, AGG, GLD, and the FFR series."
+ ],
+ "open_questions": [
+  "What is the exact monthly rebalance rule (first trading day, last trading day, or month-end)?",
+  "How exactly is the per-year Sharpe ratio computed for LQ (daily returns within the year, annualized with 252)?",
+  "Is the FFR series the daily effective rate (DFF) or the monthly average (FEDFUNDS)?",
+  "Are the returns used in the backtest simple or log returns? Eq. 25 implies simple, but the paper uses log returns for alpha signals.",
+  "What is the exact initial NAV and initial holdings?",
+  "Does the backtest use adjusted close prices (dividends reinvested) or raw close prices?",
+  "How are missing data or non-trading days handled for the FFR series?",
+  "Is the turnover TO computed as the average over calendar years of the sum of daily turnover, or as the total turnover divided by the number of years?",
+  "Does the LQ use the 25th percentile of annualized Sharpe ratios across all calendar years, including partial years at the start/end of the backtest?",
+  "Are the metrics computed on the full 5,032 trading days or on the actual number of trading days in the window?"
+ ]
+}
