@@ -1,0 +1,95 @@
+{
+ "arxiv_id": "2609.07946",
+ "target": "Simple Markowitz",
+ "model": "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash",
+ "pass_at_1": true,
+ "valid_at_1": true,
+ "final_pass": true,
+ "iterations": 1,
+ "final_comparison": {
+  "metrics": {
+   "r": {
+    "ours": 0.1379,
+    "paper": 0.104,
+    "abs_delta": 0.0339,
+    "rel_delta": 0.3256
+   },
+   "sigma": {
+    "ours": 0.1466,
+    "paper": 0.093,
+    "abs_delta": 0.0536,
+    "rel_delta": 0.5766
+   },
+   "SR": {
+    "ours": 0.8069,
+    "paper": 0.91,
+    "abs_delta": -0.1031,
+    "rel_delta": -0.1133
+   },
+   "MDD": {
+    "ours": 0.285,
+    "paper": 0.158,
+    "abs_delta": 0.127,
+    "rel_delta": 0.8037
+   },
+   "TO": {
+    "ours": 0.8325,
+    "paper": 2.789,
+    "abs_delta": -1.9565,
+    "rel_delta": -0.7015
+   }
+  },
+  "headline": "SR",
+  "sharpe_gap": -0.1031,
+  "reproduced": true
+ },
+ "history": [
+  {
+   "iter": 1,
+   "checks": {
+    "runs": true,
+    "unit_tests": true,
+    "no_lookahead": true,
+    "reproduction": true
+   },
+   "comparison": {
+    "metrics": {
+     "r": {
+      "ours": 0.1379,
+      "paper": 0.104,
+      "abs_delta": 0.0339,
+      "rel_delta": 0.3256
+     },
+     "sigma": {
+      "ours": 0.1466,
+      "paper": 0.093,
+      "abs_delta": 0.0536,
+      "rel_delta": 0.5766
+     },
+     "SR": {
+      "ours": 0.8069,
+      "paper": 0.91,
+      "abs_delta": -0.1031,
+      "rel_delta": -0.1133
+     },
+     "MDD": {
+      "ours": 0.285,
+      "paper": 0.158,
+      "abs_delta": 0.127,
+      "rel_delta": 0.8037
+     },
+     "TO": {
+      "ours": 0.8325,
+      "paper": 2.789,
+      "abs_delta": -1.9565,
+      "rel_delta": -0.7015
+     }
+    },
+    "headline": "SR",
+    "sharpe_gap": -0.1031,
+    "reproduced": true
+   },
+   "feedback": ""
+  }
+ ]
+}

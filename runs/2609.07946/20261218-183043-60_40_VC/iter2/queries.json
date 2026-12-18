@@ -1,0 +1,12 @@
+[
+ "60/40 volatility-controlled portfolio implementation details SPY AGG GLD cash monthly rebalancing 11-day trailing volatility window",
+ "volatility-controlled portfolio cash weight calculation sigma_tgt sigma_t benchmark daily returns estimation window",
+ "portfolio accounting daily value update cash accrual federal funds rate DFF trading days rebalance timing",
+ "trading cost model 5 basis points half-spread deduction from cash rebalance turnover calculation",
+ "Sharpe ratio geometric CAGR compounded federal funds rate excess return annualized volatility definition",
+ "maximum drawdown mean drawdown turnover annualization 252 trading days metric definitions",
+ "60/40 benchmark annual rebalancing last trading day calendar year weights drift between rebalances",
+ "volatility target 7% annualized realized volatility discrepancy fixed-weight benchmark volatility estimation",
+ "warm-up period initial 11 trading days volatility window handling simulation start 2006",
+ "Table 1 performance metrics 60/40 VC return 7.1% volatility 7.4% Sharpe 0.71 max drawdown 16.9% turnover 85%"
+]

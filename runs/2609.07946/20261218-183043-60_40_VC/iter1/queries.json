@@ -1,0 +1,12 @@
+[
+ "volatility-controlled 60/40 portfolio 7% target annualized volatility 11-day trailing window monthly rebalance cash dilution equation",
+ "60/40 benchmark SPY AGG target weights 0.6 0.4 annual rebalance last trading day calendar year no cash",
+ "50/30/20 stock bond gold benchmark SPY AGG GLD target weights 0.5 0.3 0.2 annual rebalance",
+ "backtest data sources SPY AGG GLD adjusted close Yahoo Finance federal funds rate DFF core CPI CPILFESL FRED 2006 2026",
+ "trading cost model 5 basis points half-spread 2.5 bps rebalance turnover L1 deviation portfolio value deduction",
+ "portfolio accounting equations daily drift asset returns cash accrual risk-free rate rebalance target weights turnover annualized 252",
+ "performance metrics CAGR annualized volatility Sharpe ratio compounded federal funds rate maximum drawdown mean drawdown turnover definitions",
+ "volatility target 7% annualized common target all portfolios realized volatility comparison Table 1 performance metrics six portfolios",
+ "cash weight 1 minus sum risky weights no leverage long only constraints optimization CVXPY Clarabel Markowitz portfolio",
+ "average weights Table 3 Markowitz Simple Markowitz 50/30/20 VC 60/40 VC SPY AGG GLD cash fixed-weight average weights Sharpe 0.73"
+]

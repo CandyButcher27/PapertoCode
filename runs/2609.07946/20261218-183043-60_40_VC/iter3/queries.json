@@ -1,0 +1,12 @@
+[
+ "60/40 volatility-controlled portfolio monthly rebalance last trading day of month trailing 11-day volatility window implementation",
+ "volatility-controlled portfolio cash weight sigma_tgt sigma_t scaling equation 1 target volatility 7%",
+ "portfolio accounting daily value update drifted weights rebalance trading cost half-spread 5 bps deduction from cash",
+ "Sharpe ratio geometric CAGR compounded federal funds rate annualized volatility definition 252 trading days",
+ "maximum drawdown mean drawdown turnover definition annualized turnover 0.5 sum absolute weight changes",
+ "federal funds rate DFF daily risk-free rate conversion trading day compounding implementation",
+ "initial weights before first rebalance warm-up trailing volatility window first 11 trading days handling",
+ "benchmark daily returns for volatility estimation fixed-weight portfolio weighted sum asset returns",
+ "60/40 benchmark target weights 0.6 0.4 0.0 annual rebalance last trading day calendar year",
+ "Table 1 performance metrics 60/40 VC return 7.1 volatility 7.4 Sharpe 0.71 max DD 16.9 mean DD 2.6 turnover 85.0"
+]

@@ -4,21 +4,26 @@ PapertoCode reads a quantitative finance paper from arXiv, writes Python code th
 
 It answers one question per run: given only the paper, can an LLM reproduce the paper's reported performance?
 
-## Result so far
+## Results so far
 
-| Paper | Target | Model | Pass@1 | SR (ours / paper) | Iterations |
-|---|---|---|---|---|---|
-| [2610.36491](https://arxiv.org/abs/2610.36491) | SPY/AGG/GLD equal weights | DeepSeek-V4.1-Flash | yes | 0.676 / 0.68 | 1 |
-| [2610.36491](https://arxiv.org/abs/2610.36491) | SPY/AGG 60/40 fixed weights | DeepSeek-V4.1-Flash | yes | 0.514 / 0.52 | 1 |
+All runs use DeepSeek-V4.1-Flash. A run passes when its Sharpe ratio is within ±20% of the paper's and it passes the unit and look-ahead checks. The last column applies a stricter test: every reported metric within ±20%.
 
-Full metrics (paper values in brackets):
+| Paper | Target | Pass@1 | Final pass | Iterations | Sharpe (ours / paper) | All metrics within ±20% |
+|---|---|---|---|---|---|---|
+| [2610.36491](https://arxiv.org/abs/2610.36491) | SPY/AGG/GLD equal weights | yes | yes | 1 | 0.676 / 0.68 | yes |
+| [2610.36491](https://arxiv.org/abs/2610.36491) | SPY/AGG 60/40 fixed weights | yes | yes | 1 | 0.514 / 0.52 | yes |
+| [2610.36491](https://arxiv.org/abs/2610.36491) | SPY buy-and-hold vc8 | no | yes | 2 | 0.447 / 0.53 | **no**: volatility 0.19 vs 0.09, max drawdown 0.55 vs 0.20 |
+| [2609.07946](https://arxiv.org/abs/2609.07946) | 50/30/20 fixed weights | no | yes | 2 | 0.698 / 0.70 | yes |
+| [2609.07946](https://arxiv.org/abs/2609.07946) | 60/40 VC | no | no (look-ahead) | 4 | 0.715 / 0.71 | yes |
+| [2609.07946](https://arxiv.org/abs/2609.07946) | Simple Markowitz | yes | yes | 1 | 0.807 / 0.91 | **no**: volatility 0.147 vs 0.093, max drawdown 0.29 vs 0.16, turnover 0.83 vs 2.79 |
 
-- Equal weights: return 0.080 (0.08), volatility 0.092 (0.09), max drawdown 0.236 (0.24), turnover 0.142 (0.17), Sharpe 0.676 (0.68), lower-quartile yearly Sharpe 0.505 (0.49).
-- 60/40: return 0.077 (0.07), volatility 0.114 (0.10), max drawdown 0.354 (0.30), turnover 0.106 (0.12), Sharpe 0.514 (0.52), lower-quartile yearly Sharpe 0.136 (0.13).
+What the table shows:
 
-Each run, including the generated `strategy.py` and the specification it was written from, is in [`runs/2610.36491/`](runs/2610.36491/).
+- Fixed-weight portfolios reproduce closely, usually on the first attempt.
+- The Sharpe-only pass rule is too weak. The vc8 and Simple Markowitz code did not apply the paper's volatility control, yet landed within 20% on Sharpe. Their volatility and drawdown give them away.
+- The look-ahead check flags strategies that rebalance on the last trading day of a month or year. When the data is cut off mid-month, the last day of the truncated data looks like a month end, so the truncated run rebalances one day the full run does not. The final 60/40 VC attempt matches every reported metric within 0.7% and fails only this check, so the failure is likely a false positive in the harness, not look-ahead in the strategy.
 
-These are the two simplest strategies in the paper. It shows the pipeline works end to end, not that it reproduces papers in general.
+Each run, including the generated `strategy.py` and the specification it was written from, is in [`runs/`](runs/).
 
 ## How it works
 
@@ -59,7 +64,6 @@ The paper's reported numbers live in `gold/<arxiv_id>.json`. They are copied by 
 }
 ```
 
-`gold/2610.36491.json` has one more target not yet run: SPY buy-and-hold with 8% volatility control.
 
 ## Running it
 

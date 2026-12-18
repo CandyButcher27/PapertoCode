@@ -1,0 +1,21 @@
+{
+  "paper": "Simple Dynamic Stock/Bond/Gold Portfolios",
+  "provenance": "Hand-extracted from the raw LaTeX source (simple_asset_alloc.tex, table t-results and section ss-datasim). Not produced by any part of this pipeline.",
+  "window": {"start": "2006-01-01", "end": "2026-01-01"},
+  "headline": "SR",
+  "tolerance": 0.2,
+  "targets": {
+    "50/30/20 fixed weights": {
+      "task": "Implement and backtest the 50/30/20 stock/bond/gold fixed-weight benchmark (SPY/AGG/GLD), as reported in the table 'Performance metrics for the six portfolios'.",
+      "metrics": {"r": 0.091, "sigma": 0.103, "SR": 0.70, "MDD": 0.271, "TO": 0.040}
+    },
+    "60/40 VC": {
+      "task": "Implement and backtest the 60/40 VC (volatility-controlled 60/40 stock/bond) portfolio, as reported in the table 'Performance metrics for the six portfolios'.",
+      "metrics": {"r": 0.071, "sigma": 0.074, "SR": 0.71, "MDD": 0.169, "TO": 0.850}
+    },
+    "Simple Markowitz": {
+      "task": "Implement and backtest the Simple Markowitz portfolio, as reported in the table 'Performance metrics for the six portfolios'.",
+      "metrics": {"r": 0.104, "sigma": 0.093, "SR": 0.91, "MDD": 0.158, "TO": 2.789}
+    }
+  }
+}

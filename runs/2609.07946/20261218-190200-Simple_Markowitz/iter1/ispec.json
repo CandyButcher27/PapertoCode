@@ -1,0 +1,221 @@
+{
+ "objective": "Implement and backtest the Simple Markowitz portfolio from the paper's six-portfolio comparison, using the paper's stated data, accounting, optimization, and metrics, and reproduce the Simple Markowitz row of Table 1 as closely as the paper's specification allows.",
+ "equations": [
+  "Cash weight: $c_t = 1 - \\mathbf{1}^T w_t$ — cash is the residual of portfolio value not held in SPY, AGG, GLD.",
+  "Non-rebalance value update: $V_t = V_{t-1}\\left(\\sum_{i=1}^{3} w^i_{t-1}(1+r^i_t) + c_{t-1}(1+r^{\\text{rf}}_t)\\right)$ — portfolio value grows by asset returns and cash accrues at the daily risk-free rate.",
+  "Drifted weights: $(w_t)_i = \\frac{V_{t-1}}{V_t} w^i_{t-1}(1+r^i_t),\\ i=1,2,3$ — weights drift with realized asset returns before any rebalance.",
+  "Trading cost: $\\frac{s}{2}\\sum_{i=1}^{3}|\\hat{w}^i_t - w^i_t|V_t$ — half-spread cost is charged on the traded fraction of noncash assets at rebalance.",
+  "Turnover: $\\frac{1}{2}\\sum_{i=1}^{3}|\\hat{w}^i_t - w^i_t|$ — one-way turnover counts exchanged value once; annualized as $252$ times average daily turnover.",
+  "Simple Markowitz alpha: $\\alpha_t = 21 \\cdot \\text{EWMA}_{\\text{half-life}=252}(r_t)$ — expected next-month return is a one-year EWMA of daily returns scaled by 21.",
+  "Optimization objective: $\\max_w\\ \\alpha_t^T w + r^{\\text{mrf}}_t(1-\\mathbf{1}^T w) - (s/2)\\|w-w_t\\|_1$ — maximize estimated next-month return net of trading cost.",
+  "Optimization constraints: $w^{\\text{spy}}\\ge 0,\\ w^{\\text{agg}}\\ge 0,\\ w^{\\text{gld}}\\ge 0$; $w^{\\text{spy}}+w^{\\text{agg}}+w^{\\text{gld}}\\le 1$; $\\|w-(\\mathbf{1}^T w)w^{\\text{tgt}}\\|_1\\le \\mathbf{1}^T w$; $(w^T\\Sigma_t w)^{1/2}\\le \\sigma^{\\text{tgt}}$ — long-only, no leverage, relative-weight trust region, volatility cap.",
+  "Covariance estimate: $\\Sigma_t = 252 \\cdot \\widehat{\\operatorname{Cov}}(r_{t-10:t})$ — annualized empirical covariance of daily returns over trailing 11 trading days.",
+  "Annualized return: CAGR from initial to final portfolio value — compound annual growth rate over the simulation.",
+  "Annualized volatility: $\\operatorname{std}(r^{\\text{port}}_t)\\sqrt{252}$ — daily portfolio return standard deviation annualized by $\\sqrt{252}$.",
+  "Sharpe ratio: $\\frac{\\text{CAGR of portfolio relative to compounded federal funds rate}}{\\text{annualized volatility}}$ — geometric/CAGR-based Sharpe ratio, not arithmetic excess-return Sharpe.",
+  "Maximum drawdown: largest percentage decline from previous running peak to trough — worst peak-to-trough loss.",
+  "Mean drawdown: average percentage decline from running peak over time — average drawdown level."
+ ],
+ "algorithm": [
+  "Load daily adjusted close prices for SPY, AGG, and GLD from Yahoo Finance over 2006-01-01 to 2026-01-01.",
+  "Load FRED series DFF for the federal funds rate and CPILFESL for core CPI over the same period.",
+  "Compute daily simple close-to-close returns $r_t\\in\\mathbb{R}^3$ for SPY, AGG, GLD.",
+  "Convert DFF to a daily risk-free rate $r^{\\text{rf}}_t$ per trading day.",
+  "Initialize portfolio value $V_0=1$ and initial weights $w_0$ according to the strategy. For Simple Markowitz, initialize at the first rebalance target or at a stated initial allocation; the paper does not state the initial Simple Markowitz weights, so use the first available target weights after the first valid optimization.",
+  "For each trading day $t=1,2,\\dots$:",
+  "  If $t$ is not a rebalance day, update $V_t$ and drifted weights $w_t$ using the non-rebalance value and weight update equations.",
+  "  If $t$ is a rebalance day:",
+  "    First apply the non-rebalance value and weight update to obtain pre-trade $V_t$ and drifted weights $w_t$.",
+  "    Compute the Simple Markowitz alpha $\\alpha_t$ as the EWMA of each asset's past daily returns with half-life 252 trading days, multiplied by 21.",
+  "    Compute $\\Sigma_t$ as the annualized empirical covariance of the three assets' daily returns over the trailing 11 trading days.",
+  "    Compute $r^{\\text{mrf}}_t$ as the contemporaneous daily federal funds rate compounded over 21 trading days.",
+  "    Set $s=0.0005$, $w^{\\text{tgt}}=(0.5,0.3,0.2)$, and $\\sigma^{\\text{tgt}}=0.07$.",
+  "    Solve the convex optimization problem for target weights $\\hat{w}_t$ using CVXPY with the Clarabel solver.",
+  "    Trade from drifted weights $w_t$ to target weights $\\hat{w}_t$.",
+  "    Deduct trading cost $\\frac{s}{2}\\sum_{i=1}^{3}|\\hat{w}^i_t-w^i_t|V_t$ from cash.",
+  "    Recompute post-trade portfolio value and post-trade weights using the updated value.",
+  "    Record turnover for the rebalance as $\\frac{1}{2}\\sum_{i=1}^{3}|\\hat{w}^i_t-w^i_t|$.",
+  "After the simulation, compute annualized return, annualized volatility, Sharpe ratio, maximum drawdown, mean drawdown, and annualized turnover from the portfolio value and weight time series.",
+  "Compare the Simple Markowitz metrics to Table 1: Return 10.4%, Volatility 9.3%, Sharpe 0.91, Max DD 15.8%, Mean DD 3.1%, Turnover 278.9%."
+ ],
+ "data": [
+  "SPY daily adjusted close prices from Yahoo Finance, 2006-01-01 to 2026-01-01.",
+  "AGG daily adjusted close prices from Yahoo Finance, 2006-01-01 to 2026-01-01.",
+  "GLD daily adjusted close prices from Yahoo Finance, 2006-01-01 to 2026-01-01.",
+  "FRED series DFF for the federal funds rate, 2006-01-01 to 2026-01-01.",
+  "FRED series CPILFESL for core CPI, used only for inflation-adjusted analysis, not for the main Simple Markowitz backtest.",
+  "Daily simple returns for SPY, AGG, GLD computed from adjusted close prices.",
+  "Daily risk-free rate from DFF expressed per trading day.",
+  "Monthly rebalance schedule: last trading day of each month.",
+  "Annual rebalance schedule for fixed-weight benchmarks: last trading day of each calendar year, not used for Simple Markowitz."
+ ],
+ "params": [
+  {
+   "name": "evaluation_start",
+   "value": "2006-01-01",
+   "source": "Section 2.5"
+  },
+  {
+   "name": "evaluation_end",
+   "value": "2026-01-01",
+   "source": "Section 2.5"
+  },
+  {
+   "name": "assets",
+   "value": "SPY, AGG, GLD",
+   "source": "Section 2.5"
+  },
+  {
+   "name": "cash_asset",
+   "value": "federal funds rate DFF",
+   "source": "Section 2.5"
+  },
+  {
+   "name": "rebalance_frequency_simple_markowitz",
+   "value": "monthly, last trading day of each month",
+   "source": "Section 2.4, Section 2.3 for monthly rebalancing convention"
+  },
+  {
+   "name": "target_volatility_sigma_tgt",
+   "value": "0.07 annualized",
+   "source": "Section 3, Appendix E"
+  },
+  {
+   "name": "bid_ask_spread_s",
+   "value": "0.0005",
+   "source": "Section 2.4, Section 2.5"
+  },
+  {
+   "name": "half_spread",
+   "value": "0.00025",
+   "source": "Section 2.5"
+  },
+  {
+   "name": "covariance_window",
+   "value": "11 trading days",
+   "source": "Section 2.4, Appendix E"
+  },
+  {
+   "name": "covariance_annualization",
+   "value": "252",
+   "source": "Section 2.4"
+  },
+  {
+   "name": "alpha_ewma_half_life",
+   "value": "252 trading days",
+   "source": "Section 2.4 Simple Markowitz"
+  },
+  {
+   "name": "alpha_scaling_to_next_month",
+   "value": "21",
+   "source": "Section 2.4 Simple Markowitz"
+  },
+  {
+   "name": "relative_weight_target_w_tgt",
+   "value": "(0.5, 0.3, 0.2)",
+   "source": "Section 2.4 Optimization constraints"
+  },
+  {
+   "name": "relative_weight_l1_limit",
+   "value": "1",
+   "source": "Section 2.4 Optimization constraints, Appendix E"
+  },
+  {
+   "name": "risk_free_monthly_compounding",
+   "value": "21 trading days",
+   "source": "Section 2.4 Optimization objective"
+  },
+  {
+   "name": "solver",
+   "value": "CVXPY with Clarabel",
+   "source": "Section 2.4 Optimization problem"
+  },
+  {
+   "name": "annualization_factor_volatility",
+   "value": "sqrt(252)",
+   "source": "Section 2.6"
+  },
+  {
+   "name": "turnover_annualization",
+   "value": "252",
+   "source": "Appendix A"
+  },
+  {
+   "name": "initial_portfolio_value",
+   "value": "1",
+   "source": "Section 2.1"
+  },
+  {
+   "name": "long_only",
+   "value": "true",
+   "source": "Section 2.4 Optimization constraints"
+  },
+  {
+   "name": "leverage",
+   "value": "false, total risky weight <= 1",
+   "source": "Section 2.4 Optimization constraints"
+  },
+  {
+   "name": "derivatives",
+   "value": "none",
+   "source": "Section 1"
+  },
+  {
+   "name": "public_data_only",
+   "value": "true",
+   "source": "Section 1"
+  }
+ ],
+ "metrics": [
+  "Return: CAGR from initial to final portfolio value over 2006-01-01 to 2026-01-01.",
+  "Volatility: standard deviation of daily portfolio returns times sqrt(252).",
+  "Sharpe: CAGR of portfolio value relative to compounded federal funds rate divided by annualized volatility.",
+  "Max DD: largest percentage decline from previous running peak to trough.",
+  "Mean DD: average percentage decline from running peak over time.",
+  "Turnover: half the total absolute change in non-cash weights, averaged over trading days and annualized by 252."
+ ],
+ "assumptions": [
+  "The paper does not state the initial Simple Markowitz portfolio weights. Default: initialize at the first valid target weights produced by the optimization after enough data are available; if no target is available, hold cash until the first valid rebalance.",
+  "The paper does not state the exact EWMA initialization for alpha. Default: initialize the EWMA with the first available daily return or with a zero return until enough history exists; use a standard recursive EWMA with half-life 252.",
+  "The paper does not state how to handle missing or non-trading days. Default: use the intersection of trading days across SPY, AGG, GLD, and DFF; forward-fill DFF if necessary.",
+  "The paper does not state the exact CVXPY formulation details beyond the objective and constraints. Default: implement the convex problem exactly as written, with auxiliary variables for the L1 terms if needed, and solve with Clarabel.",
+  "The paper does not state the exact annualization of the covariance matrix beyond 'annualized'. Default: multiply the daily empirical covariance by 252.",
+  "The paper does not state the exact compounding of the federal funds rate over 21 trading days. Default: compound the daily DFF rate over 21 trading days as (1 + r_daily)^21 - 1, or equivalently use the 21-day compounded rate as stated.",
+  "The paper does not state the exact treatment of cash interest in the Simple Markowitz optimization objective beyond using r_mrf_t. Default: use the same 21-day compounded federal funds rate as the cash return in the objective.",
+  "The paper does not state the exact rebalance day convention for monthly rebalancing beyond 'last trading day of each month'. Default: use the last trading day of each calendar month.",
+  "The paper does not state the exact start date for the first rebalance. Default: begin rebalancing on the first last-trading-day of a month after enough data are available for the 11-day covariance and the EWMA alpha.",
+  "The paper does not state the exact handling of the first 252 days for the EWMA alpha. Default: use a shorter expanding window until 252 days are available, or start the backtest after 252 days; the paper's Table 1 includes the full 2006-2026 period, so use an expanding window with available data.",
+  "The paper does not state the exact numerical tolerance or solver settings for CVXPY/Clarabel. Default: use CVXPY default tolerances and Clarabel default settings.",
+  "The paper does not state the exact method for computing the EWMA of daily returns. Default: use the standard recursive formula with decay factor lambda = exp(log(0.5)/252).",
+  "The paper does not state whether the Simple Markowitz alpha is computed on simple or log returns. Default: use simple daily returns, consistent with the portfolio accounting.",
+  "The paper does not state the exact treatment of the L1 trust region when total risky weight is zero. Default: if 1^T w = 0, the constraint is trivially satisfied; handle numerically.",
+  "The paper does not state the exact method for computing the covariance matrix when fewer than 11 days are available. Default: require at least 11 days of returns before the first optimization; otherwise hold cash or use the first available target.",
+  "The paper does not state the exact method for computing the federal funds rate compounded over 21 trading days. Default: use the daily DFF rate and compound over 21 trading days.",
+  "The paper does not state the exact method for computing the Sharpe ratio's compounded federal funds rate. Default: compound the daily risk-free rate over the full simulation period and compute the CAGR of the portfolio relative to that compounded rate.",
+  "The paper does not state the exact method for computing maximum drawdown and mean drawdown. Default: use standard definitions on the daily portfolio value series.",
+  "The paper does not state the exact method for computing turnover on non-rebalance days. Default: zero turnover on non-rebalance days, as stated in Appendix A.",
+  "The paper does not state the exact method for handling the first rebalance if the optimization fails. Default: hold cash or keep previous weights if the solver fails; the paper expects solve times under 1 ms and does not discuss failures."
+ ],
+ "open_questions": [
+  "What are the exact initial weights for the Simple Markowitz portfolio at the start of the simulation?",
+  "How exactly is the EWMA of daily returns initialized and updated before 252 days of history are available?",
+  "What is the exact compounding convention for the federal funds rate over 21 trading days?",
+  "What is the exact annualization convention for the covariance matrix?",
+  "What is the exact rebalance day convention for monthly rebalancing?",
+  "What is the exact treatment of the first 11 days for covariance estimation?",
+  "What is the exact treatment of the first 252 days for the EWMA alpha?",
+  "What are the exact CVXPY/Clarabel solver settings and tolerances?",
+  "What is the exact method for computing the Sharpe ratio's compounded federal funds rate?",
+  "What is the exact method for computing maximum drawdown and mean drawdown?",
+  "What is the exact method for handling missing data or non-trading days?",
+  "What is the exact method for computing the L1 trust region when total risky weight is zero?",
+  "What is the exact method for computing the covariance matrix when fewer than 11 days are available?",
+  "What is the exact method for computing the federal funds rate compounded over 21 trading days?",
+  "What is the exact method for computing the EWMA of daily returns?",
+  "What is the exact method for computing the Simple Markowitz alpha on simple versus log returns?",
+  "What is the exact method for handling solver failures?",
+  "What is the exact method for computing the initial portfolio value and weights?",
+  "What is the exact method for computing the turnover on non-rebalance days?",
+  "What is the exact method for computing the annualized return and volatility?"
+ ]
+}

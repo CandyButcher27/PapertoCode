@@ -1,0 +1,12 @@
+[
+ "50/30/20 stock bond gold fixed-weight benchmark SPY AGG GLD annual rebalancing last trading day calendar year target weights",
+ "portfolio accounting daily value update weight drift rebalance trading cost half-spread 5 basis points turnover annualization Appendix A",
+ "federal funds rate DFF daily risk-free rate conversion compounding cash accrual portfolio simulation",
+ "Sharpe ratio geometric CAGR compounded federal funds rate annualized volatility definition Section 2.6 metrics",
+ "maximum drawdown mean drawdown definition running peak portfolio value time series",
+ "data sources SPY AGG GLD adjusted close Yahoo Finance FRED DFF CPILFESL evaluation period 2006 2026",
+ "look-ahead bias causality data lagging Appendix D lagged information alpha covariance 11-day window",
+ "fixed-weight benchmark no cash held rebalance annually weights drift between rebalances Section 2.2",
+ "annualized turnover definition half sum absolute weight change 252 average daily turnover Appendix A",
+ "CAGR annualized return computation initial final portfolio value simulation period"
+]

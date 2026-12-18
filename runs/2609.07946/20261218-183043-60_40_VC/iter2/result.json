@@ -1,0 +1,7 @@
+{
+ "ran": false,
+ "unit_failures": [],
+ "lookahead_failures": [],
+ "metrics": null,
+ "error": "Traceback (most recent call last):\n  File \"/home/runner/work/PapertoCode/PapertoCode/quantrag/sandbox_runner.py\", line 57, in main\n    mod.loader.exec_module(strategy)\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/home/runner/work/PapertoCode/PapertoCode/runs/2609.07946/20261218-183043-60_40_VC/iter2/strategy.py\", line 1, in <module>\n    month_key = idx.to_period(\"M\")\n                ^^^\nNameError: name 'idx' is not defined. Did you mean: 'id'?\n"
+}
