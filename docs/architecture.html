@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RAG system for implementing quant finance papers</title>
+<style>
+  :root {
+    --paper: #f5f2ea;
+    --tint: #e9e4d8;
+    --ink: #1d1c1a;
+    --mute: #6b675f;
+    --rule: #c9c3b6;
+    --accent: #b0412e;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.4 var(--serif); }
+  .sheet { max-width: 1500px; margin: 0 auto; padding: 40px 32px; }
+  header { display: flex; align-items: end; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 8px; }
+  h1 { font-weight: 400; font-size: 30px; margin: 0; }
+  h1 em { color: var(--accent); }
+  .legend { display: flex; gap: 22px; font: 11px var(--mono); color: var(--mute); }
+  .legend i { display: inline-block; width: 18px; height: 11px; border: 1.25px solid var(--ink); vertical-align: -1px; margin-right: 6px; }
+  .legend i.llm { border-color: var(--accent); border-width: 2px; }
+  .legend i.alt { border-style: dashed; }
+  .legend i.loop { border: none; border-top: 1.5px dashed var(--accent); height: 0; vertical-align: 3px; }
+  svg { width: 100%; height: auto; display: block; }
+
+  svg text { fill: var(--ink); }
+  .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.25; }
+  .llm { stroke: var(--accent); stroke-width: 2; }
+  .dash { stroke-dasharray: 5 4; }
+  .tint { fill: var(--tint); stroke: var(--ink); stroke-width: 1; }
+  .wire { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+  .loopw { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .sep { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .t { font: 600 15px var(--serif); }
+  .h { font: 600 16px var(--serif); }
+  .s { font: 10.5px var(--mono); fill: var(--mute); }
+  .xs { font: 9px var(--mono); fill: var(--mute); }
+  .id { font: 11px var(--mono); fill: var(--accent); }
+  .band { font: 600 11px var(--mono); letter-spacing: .08em; }
+  .ac { fill: var(--accent); }
+  .c { text-anchor: middle; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <h1>A RAG system for implementing <em>quantitative finance</em> papers</h1>
+  <div class="legend">
+    <span><i></i>deterministic</span>
+    <span><i class="llm"></i>LLM</span>
+    <span><i class="alt"></i>fallback</span>
+    <span><i class="loop"></i>refinement loop</span>
+  </div>
+</header>
+
+<svg viewBox="0 0 1500 820" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1d1c1a"/>
+    </marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b0412e"/>
+    </marker>
+  </defs>
+
+  <!-- PART 1 -->
+  <rect x="40" y="16" width="26" height="18" fill="#1d1c1a"/>
+  <text x="53" y="29" class="band c" style="fill:#f5f2ea">01</text>
+  <text x="78" y="29" class="band">OFFLINE · INGESTION &amp; KNOWLEDGE BASE</text>
+
+  <text x="40" y="75" class="id">1.1</text><text x="40" y="93" class="h">Sources</text>
+  <text x="260" y="75" class="id">1.2</text><text x="260" y="93" class="h">Parse</text>
+  <text x="500" y="75" class="id">1.3</text><text x="500" y="93" class="h">Document map</text>
+  <text x="760" y="75" class="id">1.4</text><text x="760" y="93" class="h">Chunking</text>
+  <text x="1010" y="75" class="id">1.5</text><text x="1010" y="93" class="h">Hybrid index</text>
+  <text x="1365" y="75" class="id c">KB</text><text x="1365" y="93" class="h c">Knowledge base</text>
+
+  <!-- 1.1 sources -->
+  <rect x="40" y="130" width="160" height="56" class="box"/>
+  <text x="56" y="155" class="t">arXiv</text>
+  <text x="56" y="173" class="s">LaTeX source</text>
+  <text x="40" y="236" class="id">fallback</text>
+  <rect x="40" y="245" width="160" height="56" class="box dash"/>
+  <text x="56" y="270" class="t">PDF</text>
+  <text x="56" y="288" class="s">Docling · PDFPlumber</text>
+  <path d="M200,158 H230 V215 M200,273 H230 V215" class="wire"/>
+  <path d="M230,215 H258" class="wire" marker-end="url(#a)"/>
+
+  <!-- 1.2 parse -->
+  <rect x="260" y="105" width="180" height="220" class="box"/>
+  <text x="350" y="127" class="s c">LaTeXML</text>
+  <rect x="276" y="140" width="148" height="32" class="tint"/><text x="350" y="160" class="s c" style="fill:#1d1c1a">sections</text>
+  <rect x="276" y="182" width="148" height="32" class="tint"/><text x="350" y="202" class="s c" style="fill:#1d1c1a">equations</text>
+  <rect x="276" y="224" width="148" height="32" class="tint"/><text x="350" y="244" class="s c" style="fill:#1d1c1a">algorithms</text>
+  <rect x="276" y="266" width="148" height="32" class="tint"/><text x="350" y="286" class="s c" style="fill:#1d1c1a">tables · figures</text>
+  <path d="M440,215 H470 V155 H498 M470,215 V275 H498" class="wire"/>
+  <path d="M488,155 H498 M488,275 H498" class="wire" marker-end="url(#a)"/>
+
+  <!-- 1.3 document map -->
+  <rect x="500" y="120" width="180" height="70" class="box"/>
+  <text x="516" y="150" class="t">structural</text>
+  <text x="516" y="170" class="s">hierarchy · links</text>
+  <path d="M652,138 L638,166 M652,138 L666,166" class="wire"/>
+  <circle cx="652" cy="138" r="3.5" class="tint"/><circle cx="638" cy="166" r="3.5" class="tint"/><circle cx="666" cy="166" r="3.5" class="tint"/>
+  <text x="590" y="220" class="s c" style="font-size:14px">+</text>
+  <rect x="500" y="240" width="180" height="70" class="box llm"/>
+  <text x="516" y="270" class="t">semantic</text>
+  <text x="516" y="290" class="s">summaries → JSON</text>
+  <path d="M680,155 H710 V215 M680,275 H710 V215" class="wire"/>
+  <path d="M710,215 H758" class="wire" marker-end="url(#a)"/>
+
+  <!-- 1.4 chunking -->
+  <rect x="760" y="105" width="180" height="220" class="box"/>
+  <rect x="772" y="118" width="156" height="95" class="box"/>
+  <text x="782" y="136" class="xs">parent</text>
+  <rect x="784" y="150" width="40" height="48" class="tint"/>
+  <rect x="834" y="150" width="40" height="48" class="tint"/>
+  <rect x="884" y="150" width="40" height="48" class="tint"/>
+  <text x="804" y="178" class="xs c">child</text><text x="854" y="178" class="xs c">child</text><text x="904" y="178" class="xs c">child</text>
+  <rect x="772" y="222" width="156" height="95" class="box"/>
+  <text x="782" y="240" class="xs">parent</text>
+  <rect x="784" y="254" width="40" height="48" class="tint"/>
+  <rect x="834" y="254" width="40" height="48" class="tint"/>
+  <rect x="884" y="254" width="40" height="48" class="tint"/>
+  <text x="804" y="282" class="xs c">child</text><text x="854" y="282" class="xs c">child</text><text x="904" y="282" class="xs c">child</text>
+  <path d="M940,215 H970 V155 H1008 M970,215 V275 H1008" class="wire"/>
+  <path d="M998,155 H1008 M998,275 H1008" class="wire" marker-end="url(#a)"/>
+
+  <!-- 1.5 index -->
+  <rect x="1010" y="120" width="180" height="70" class="box"/>
+  <text x="1026" y="145" class="t">dense</text>
+  <text x="1026" y="163" class="s">embeddings</text>
+  <text x="1026" y="178" class="s">FAISS · BGE</text>
+  <circle cx="1150" cy="140" r="3" fill="#1d1c1a"/><circle cx="1168" cy="148" r="3" fill="#1d1c1a"/>
+  <circle cx="1156" cy="162" r="3" fill="#b0412e"/><circle cx="1176" cy="170" r="3" fill="#1d1c1a"/>
+  <circle cx="1144" cy="174" r="3" fill="#1d1c1a"/>
+  <rect x="1010" y="240" width="180" height="70" class="box"/>
+  <text x="1026" y="265" class="t">sparse</text>
+  <text x="1026" y="283" class="s">BM25</text>
+  <text x="1026" y="298" class="s">Elasticsearch</text>
+  <rect x="1144" y="282" width="7" height="14" fill="#1d1c1a"/>
+  <rect x="1155" y="266" width="7" height="30" fill="#1d1c1a"/>
+  <rect x="1166" y="286" width="7" height="10" fill="#1d1c1a"/>
+  <rect x="1177" y="274" width="7" height="22" fill="#b0412e"/>
+  <path d="M1190,155 H1225 V215 M1190,275 H1225 V215" class="wire"/>
+  <path d="M1225,215 H1271" class="wire" marker-end="url(#a)"/>
+
+  <!-- KB cylinder -->
+  <path d="M1273,118 V318 A92,16 0 0 0 1457,318 V118" class="box" style="fill:#e9e4d8"/>
+  <ellipse cx="1365" cy="118" rx="92" ry="16" class="box"/>
+  <path d="M1273,158 A92,16 0 0 0 1457,158 M1273,198 A92,16 0 0 0 1457,198 M1273,238 A92,16 0 0 0 1457,238 M1273,278 A92,16 0 0 0 1457,278" class="sep" style="stroke:#a9a294"/>
+  <text x="1365" y="158" class="s c" style="fill:#1d1c1a">document map</text>
+  <text x="1365" y="198" class="s c" style="fill:#1d1c1a">chunks</text>
+  <text x="1365" y="238" class="s c" style="fill:#1d1c1a">embeddings</text>
+  <text x="1365" y="278" class="s c" style="fill:#1d1c1a">BM25 index</text>
+  <text x="1365" y="318" class="s c" style="fill:#1d1c1a">metadata</text>
+
+  <!-- divider -->
+  <path d="M40,375 H1460" class="sep" style="stroke-dasharray:2 4"/>
+
+  <!-- PART 2 -->
+  <rect x="40" y="400" width="26" height="18" fill="#1d1c1a"/>
+  <text x="53" y="413" class="band c" style="fill:#f5f2ea">02</text>
+  <text x="78" y="413" class="band">ONLINE · IMPLEMENTATION WITH RAG</text>
+
+  <!-- refinement loop -->
+  <path d="M1080,512 V455 H270 V516" class="loopw" marker-end="url(#aa)"/>
+  <rect x="560" y="446" width="400" height="18" fill="#f5f2ea"/>
+  <text x="760" y="459" class="s c" style="fill:#b0412e">retrieve → update ISPEC → regenerate → re-evaluate</text>
+  <text x="1090" y="490" class="id">no</text>
+
+  <!-- 2.1 paper -->
+  <text x="40" y="507" class="id">2.1</text>
+  <path d="M40,515 H118 L140,537 V605 H40 Z" class="box"/>
+  <path d="M118,515 V537 H140" class="wire"/>
+  <text x="90" y="562" class="t c">paper</text>
+  <text x="90" y="580" class="xs c">arXiv ID · URL</text>
+  <path d="M140,560 H198" class="wire" marker-end="url(#a)"/>
+
+  <!-- 2.2 analyst -->
+  <text x="200" y="512" class="id">2.2</text>
+  <rect x="200" y="520" width="140" height="80" class="box llm"/>
+  <text x="270" y="556" class="t c">Analyst</text>
+  <text x="270" y="575" class="s c">research LLM</text>
+  <path d="M340,560 H418" class="wire" marker-end="url(#a)"/>
+
+  <!-- retrieval lane -->
+  <path d="M230,600 V698" class="wire" marker-end="url(#a)"/>
+  <text x="238" y="655" class="xs">queries</text>
+  <path d="M52,715 V765 A38,8 0 0 0 128,765 V715" class="box" style="fill:#e9e4d8"/>
+  <ellipse cx="90" cy="715" rx="38" ry="8" class="box"/>
+  <text x="90" y="748" class="s c" style="fill:#1d1c1a">KB</text>
+  <path d="M128,740 H178" class="wire" marker-end="url(#a)"/>
+  <rect x="180" y="700" width="120" height="80" class="box"/>
+  <path d="M180,740 H300" class="sep" style="stroke:#1d1c1a"/>
+  <text x="240" y="725" class="s c" style="fill:#1d1c1a">dense</text>
+  <text x="240" y="765" class="s c" style="fill:#1d1c1a">BM25</text>
+  <path d="M300,720 H320 V740 M300,760 H320 V740" class="wire"/>
+  <path d="M320,740 H338" class="wire" marker-end="url(#a)"/>
+  <rect x="340" y="715" width="70" height="50" class="box"/>
+  <text x="375" y="744" class="t c" style="font-size:13px">RRF</text>
+  <path d="M410,740 H448" class="wire" marker-end="url(#a)"/>
+  <rect x="450" y="715" width="110" height="50" class="box"/>
+  <text x="505" y="738" class="t c" style="font-size:13px">rerank</text>
+  <text x="505" y="754" class="xs c">cross-encoder</text>
+  <path d="M505,715 V670 H310 V602" class="wire" marker-end="url(#a)"/>
+  <text x="400" y="664" class="xs c">chunks</text>
+  <text x="180" y="800" class="id">hybrid retrieval</text>
+
+  <!-- 2.3 ISPEC -->
+  <text x="420" y="487" class="id">2.3</text>
+  <path d="M420,495 H538 L560,517 V640 H420 Z" class="box"/>
+  <path d="M538,495 V517 H560" class="wire"/>
+  <text x="434" y="520" class="t">ISPEC</text>
+  <text x="497" y="520" class="xs">json</text>
+  <rect x="434" y="534" width="7" height="7" class="ac"/><text x="448" y="541" class="s" style="fill:#1d1c1a">objective</text>
+  <rect x="434" y="551" width="7" height="7" class="ac"/><text x="448" y="558" class="s" style="fill:#1d1c1a">equations</text>
+  <rect x="434" y="568" width="7" height="7" class="ac"/><text x="448" y="575" class="s" style="fill:#1d1c1a">algorithm</text>
+  <rect x="434" y="585" width="7" height="7" class="ac"/><text x="448" y="592" class="s" style="fill:#1d1c1a">data</text>
+  <rect x="434" y="602" width="7" height="7" class="ac"/><text x="448" y="609" class="s" style="fill:#1d1c1a">params</text>
+  <rect x="434" y="619" width="7" height="7" class="ac"/><text x="448" y="626" class="s" style="fill:#1d1c1a">metrics</text>
+  <path d="M560,560 H628" class="wire" marker-end="url(#a)"/>
+
+  <!-- 2.4 coder + sandbox -->
+  <text x="630" y="512" class="id">2.4</text>
+  <rect x="630" y="520" width="140" height="80" class="box llm"/>
+  <text x="700" y="556" class="t c">Coder</text>
+  <text x="700" y="575" class="s c">Python</text>
+  <path d="M770,560 H838" class="wire" marker-end="url(#a)"/>
+  <text x="840" y="512" class="id">run</text>
+  <rect x="840" y="520" width="140" height="80" class="box"/>
+  <rect x="847" y="527" width="126" height="66" class="box dash" style="stroke:#a9a294"/>
+  <text x="910" y="556" class="t c">sandbox</text>
+  <text x="910" y="575" class="s c">Docker · backtest</text>
+  <path d="M980,560 H1023" class="wire" marker-end="url(#a)"/>
+
+  <!-- 2.5 validate -->
+  <text x="1000" y="520" class="id">2.5</text>
+  <path d="M1025,560 L1080,512 L1135,560 L1080,608 Z" class="box"/>
+  <text x="1080" y="565" class="t c" style="font-size:14px">valid?</text>
+  <text x="1080" y="632" class="xs c">unit tests</text>
+  <text x="1080" y="646" class="xs c">reproduction</text>
+  <text x="1080" y="660" class="xs c">no look-ahead</text>
+  <path d="M1135,560 H1218" class="wire" marker-end="url(#a)"/>
+  <text x="1170" y="552" class="id">yes</text>
+
+  <!-- 2.6 evaluation -->
+  <text x="1220" y="487" class="id">2.6</text>
+  <rect x="1220" y="495" width="240" height="130" class="box"/>
+  <text x="1236" y="520" class="t">Evaluation</text>
+  <text x="1236" y="551" class="s" style="fill:#1d1c1a">Pass@1</text>
+  <rect x="1320" y="541" width="124" height="12" class="box"/><rect x="1320" y="541" width="88" height="12" class="ac"/>
+  <text x="1236" y="579" class="s" style="fill:#1d1c1a">Δ vs ref</text>
+  <rect x="1320" y="569" width="124" height="12" class="box"/><rect x="1320" y="569" width="40" height="12" fill="#1d1c1a"/>
+  <text x="1236" y="607" class="s" style="fill:#1d1c1a">Sharpe gap</text>
+  <rect x="1320" y="597" width="124" height="12" class="box"/><rect x="1320" y="597" width="58" height="12" fill="#1d1c1a"/>
+</svg>
+
+</div>
+</body>
+</html>
