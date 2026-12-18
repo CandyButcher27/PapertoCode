@@ -1,0 +1,107 @@
+{
+ "arxiv_id": "2610.36491",
+ "target": "SPY/AGG 60/40 fixed weights",
+ "model": "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash",
+ "pass_at_1": true,
+ "valid_at_1": true,
+ "final_pass": true,
+ "iterations": 1,
+ "final_comparison": {
+  "metrics": {
+   "r": {
+    "ours": 0.0766,
+    "paper": 0.07,
+    "abs_delta": 0.0066,
+    "rel_delta": 0.094
+   },
+   "sigma": {
+    "ours": 0.114,
+    "paper": 0.1,
+    "abs_delta": 0.014,
+    "rel_delta": 0.1403
+   },
+   "MDD": {
+    "ours": 0.354,
+    "paper": 0.3,
+    "abs_delta": 0.054,
+    "rel_delta": 0.1802
+   },
+   "TO": {
+    "ours": 0.1055,
+    "paper": 0.12,
+    "abs_delta": -0.0145,
+    "rel_delta": -0.1211
+   },
+   "SR": {
+    "ours": 0.5139,
+    "paper": 0.52,
+    "abs_delta": -0.0061,
+    "rel_delta": -0.0118
+   },
+   "LQ": {
+    "ours": 0.1357,
+    "paper": 0.13,
+    "abs_delta": 0.0057,
+    "rel_delta": 0.0436
+   }
+  },
+  "headline": "SR",
+  "sharpe_gap": -0.0061,
+  "reproduced": true
+ },
+ "history": [
+  {
+   "iter": 1,
+   "checks": {
+    "runs": true,
+    "unit_tests": true,
+    "no_lookahead": true,
+    "reproduction": true
+   },
+   "comparison": {
+    "metrics": {
+     "r": {
+      "ours": 0.0766,
+      "paper": 0.07,
+      "abs_delta": 0.0066,
+      "rel_delta": 0.094
+     },
+     "sigma": {
+      "ours": 0.114,
+      "paper": 0.1,
+      "abs_delta": 0.014,
+      "rel_delta": 0.1403
+     },
+     "MDD": {
+      "ours": 0.354,
+      "paper": 0.3,
+      "abs_delta": 0.054,
+      "rel_delta": 0.1802
+     },
+     "TO": {
+      "ours": 0.1055,
+      "paper": 0.12,
+      "abs_delta": -0.0145,
+      "rel_delta": -0.1211
+     },
+     "SR": {
+      "ours": 0.5139,
+      "paper": 0.52,
+      "abs_delta": -0.0061,
+      "rel_delta": -0.0118
+     },
+     "LQ": {
+      "ours": 0.1357,
+      "paper": 0.13,
+      "abs_delta": 0.0057,
+      "rel_delta": 0.0436
+     }
+    },
+    "headline": "SR",
+    "sharpe_gap": -0.0061,
+    "reproduced": true
+   },
+   "feedback": ""
+  }
+ ]
+}

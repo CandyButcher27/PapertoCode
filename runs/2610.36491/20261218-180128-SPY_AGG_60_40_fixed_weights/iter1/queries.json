@@ -1,0 +1,12 @@
+[
+ "SPY AGG 60/40 fixed weights portfolio backtest 2005-01-01 to 2025-01-01 monthly rebalancing 5 bps spread",
+ "backtest loop equations holdings drift cash federal funds rate turnover transaction cost 5 bps NAV weights",
+ "fixed weights strategy equal weight 60/40 SPY AGG target weights rebalance monthly no forecasting",
+ "data sources yfinance adjusted close prices FRED federal funds rate fredapi daily returns",
+ "asset eligibility listing date minimum 126 trading days history tradable universe mask",
+ "evaluation metrics annualized geometric excess return volatility maximum drawdown Sharpe ratio turnover lower quartile annual Sharpe",
+ "parameters table target volatility 8% risk parity rho 1e-5 trading frequency monthly Markowitz turnover limits w_max 10%",
+ "60/40 benchmark SPY AGG performance Sharpe 0.51 max drawdown 0.36 volatility 11% return 8%",
+ "volatility control overlay theta sigma_target / sqrt(w' Sigma w) cap 1 cash residual",
+ "transaction cost model half-spread 5 bps kappa turnover tau_t = 0.5 * ||w_t - w_pre||_1"
+]

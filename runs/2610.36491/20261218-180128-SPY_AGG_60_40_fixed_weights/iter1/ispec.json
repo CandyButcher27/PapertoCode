@@ -1,0 +1,131 @@
+{
+ "objective": "Implement and backtest the SPY/AGG 60/40 fixed-weight portfolio exactly as reported in Table 25 / Table 30 of the paper, using the paper's backtest protocol, data sources, and evaluation metrics.",
+ "equations": [
+  "w = (0.6, 0.4) for SPY and AGG — fixed target weights for the 60/40 benchmark (S3.SS2.SSS0.Px1).",
+  "v_t = 1^T h_t + c_t — net asset value at start of day t (S6.SS1.SSS0.Px2, Eq. 25 context).",
+  "w_t = h_t / v_t — portfolio weights at start of day t (S6.SS1.SSS0.Px2).",
+  "h_{t+1} = diag(1 + r_t) h_t — holdings drift with realized returns (S6.SS1.SSS0.Px2, Eq. 25).",
+  "c_{t+1} = (1 + r_{f,t}) c_t — cash accrues at the federal funds rate (S6.SS1.SSS0.Px2, Eq. 25).",
+  "tau_t = 0.5 * ||w_t - w_pre||_1 — daily turnover, where w_pre is pre-trade weight (S6.SS1.SSS0.Px2, Eq. 26).",
+  "cost = kappa * tau_t * v_t, kappa = 5 bps — transaction cost deducted from cash (S6.SS1.SSS0.Px2).",
+  "r_e = (prod_{t=1}^T (1+r_{p,t})/(1+r_{f,t}))^{252/T} - 1 — annualized geometric excess return (S6.SS1.SSS0.Px3, Eq. 27).",
+  "sigma = (252/T * sum_{t=1}^T (r_{p,t} - rbar_p)^2)^{1/2} — annualized realized volatility (S6.SS1.SSS0.Px3, Eq. 27).",
+  "MDD = max_{1<=t<=T} D_t, D_t = max_{1<=tau<=t} (V_tau - V_t)/V_tau — maximum drawdown (S6.SS1.SSS0.Px3, Eq. 28).",
+  "SR = r_e / sigma — Sharpe ratio (S6.SS1.SSS0.Px3, Eq. 28).",
+  "LQ = Q_{0.25}({SR_y}_y) — lower quartile of per-calendar-year Sharpe ratios (S6.SS1.SSS0.Px3, Eq. 28).",
+  "TO = average over calendar years of sum_{t in y} tau_t — average annual turnover (S6.SS1.SSS0.Px3)."
+ ],
+ "algorithm": [
+  "Step 1: Download daily adjusted close prices for SPY and AGG from Yahoo Finance via yfinance (S6.SS1.SSS0.Px1).",
+  "Step 2: Download the federal funds rate (FFR) series from FRED via fredapi (S6.SS1.SSS0.Px1).",
+  "Step 3: Convert adjusted close prices to daily return matrix R in R^{T x n} with n=2 (SPY, AGG) (A3.SSx1).",
+  "Step 4: Restrict the backtest window to 2005-01-01 through 2025-01-01, T = 5,032 trading days (S6.SS1.SSS0.Px2, S6.SS1.SSS0.Px4).",
+  "Step 5: Initialize holdings h_0 and cash c_0 so that initial weights are w = (0.6, 0.4) and cash weight is 0 (S3.SS2.SSS0.Px1).",
+  "Step 6: Determine monthly rebalance dates (t_freq = monthly) (S6.SS1.SSS0.Px4).",
+  "Step 7: For each day i in 0..T-1:",
+  "  Step 7a: Accrue cash: cash *= 1.0 + ffr[i] (A3.SSx1, Listing 1).",
+  "  Step 7b: Drift holdings: holdings *= 1.0 + returns[i] (A3.SSx1, Listing 1).",
+  "  Step 7c: Apply universe mask: holdings *= universe[i] (A3.SSx1, Listing 1).",
+  "  Step 7d: Compute NAV: nav = cash + holdings.sum() (A3.SSx1, Listing 1).",
+  "  Step 7e: Compute weights: weights = holdings / nav (A3.SSx1, Listing 1).",
+  "  Step 7f: If i is a rebalance day:",
+  "    Step 7f-i: Set target weights w_new = (0.6, 0.4) (S3.SS2.SSS0.Px1).",
+  "    Step 7f-ii: Compute turnover: turnover = 0.5 * np.abs(w_new - weights).sum() (A3.SSx1, Listing 1).",
+  "    Step 7f-iii: Deduct transaction cost and reset cash: cash = (1.0 - w_new.sum() - spread * turnover) * nav, with spread = 5e-4 (A3.SSx1, Listing 1; S6.SS1.SSS0.Px4).",
+  "    Step 7f-iv: Reset holdings: holdings = w_new * nav (A3.SSx1, Listing 1).",
+  "    Step 7f-v: Reset weights: weights = w_new (A3.SSx1, Listing 1).",
+  "  Step 7g: Record navs[i] = nav and composition[i] = weights (A3.SSx1, Listing 1).",
+  "Step 8: Compute daily portfolio returns r_{p,t} from navs (S6.SS1.SSS0.Px3).",
+  "Step 9: Compute evaluation metrics: r_e, sigma, MDD, SR, TO, LQ using equations above (S6.SS1.SSS0.Px3).",
+  "Step 10: Report metrics and compare to Table 25 / Table 30 values: r=0.07, sigma=0.10, MDD=0.30, TO=0.12, SR=0.52, LQ=0.13 (S6.T25, A2.T30)."
+ ],
+ "data": [
+  "SPY daily adjusted close prices from Yahoo Finance via yfinance (S6.SS1.SSS0.Px1).",
+  "AGG daily adjusted close prices from Yahoo Finance via yfinance (S6.SS1.SSS0.Px1).",
+  "Federal funds rate (FFR) from FRED via fredapi (S6.SS1.SSS0.Px1).",
+  "Backtest window: 2005-01-01 to 2025-01-01, T = 5,032 trading days (S6.SS1.SSS0.Px2, S6.SS1.SSS0.Px4).",
+  "Asset eligibility: SPY and AGG must be listed and have at least 126 trading days of history before investable (S6.SS1.SSS0.Px2, S6.SS1.SSS0.Px4). SPY listed 1993-01-22, AGG listed 2003-09-29 (A2.T26).",
+  "Dividend treatment: backtests assume dividends are reinvested, corresponding to an accumulating share class (Acc) (A4.p3). Adjusted close prices from Yahoo Finance are used, which account for dividends and splits (S6.SS1.SSS0.Px1)."
+ ],
+ "params": [
+  {
+   "name": "w_SPY",
+   "value": "0.6",
+   "source": "S3.SS2.SSS0.Px1"
+  },
+  {
+   "name": "w_AGG",
+   "value": "0.4",
+   "source": "S3.SS2.SSS0.Px1"
+  },
+  {
+   "name": "kappa (spread)",
+   "value": "5e-4 (5 bps)",
+   "source": "S6.SS1.SSS0.Px4, Table 3"
+  },
+  {
+   "name": "t_freq",
+   "value": "monthly",
+   "source": "S6.SS1.SSS0.Px4, Table 3"
+  },
+  {
+   "name": "T",
+   "value": "5,032 trading days",
+   "source": "S6.SS1.SSS0.Px4, Table 3"
+  },
+  {
+   "name": "W_backtest",
+   "value": "2005-01-01 to 2025-01-01",
+   "source": "S6.SS1.SSS0.Px4, Table 3"
+  },
+  {
+   "name": "H_min",
+   "value": "126 days",
+   "source": "S6.SS1.SSS0.Px4, Table 3"
+  },
+  {
+   "name": "r_f",
+   "value": "FFR (federal funds rate)",
+   "source": "S6.SS1.SSS0.Px4, Table 3"
+  },
+  {
+   "name": "sigma_tgt",
+   "value": "8% (not used for fixed-weight 60/40; only for volatility control strategies)",
+   "source": "S6.SS1.SSS0.Px4, Table 3"
+  },
+  {
+   "name": "annualization factor",
+   "value": "252",
+   "source": "S6.SS1.SSS0.Px3, Eq. 27"
+  }
+ ],
+ "metrics": [
+  "r (annualized geometric excess return): 0.07 (S6.T25, A2.T30)",
+  "sigma (annualized realized volatility): 0.10 (S6.T25, A2.T30)",
+  "MDD (maximum drawdown): 0.30 (S6.T25, A2.T30)",
+  "TO (average annual turnover): 0.12 (S6.T25, A2.T30)",
+  "SR (Sharpe ratio): 0.52 (S6.T25, A2.T30)",
+  "LQ (lower quartile of per-year Sharpe ratios): 0.13 (S6.T25, A2.T30)"
+ ],
+ "assumptions": [
+  "The paper does not explicitly state the initial cash weight; assumed 0 (fully invested in SPY/AGG at 60/40) at backtest start.",
+  "The paper does not specify the exact monthly rebalance day; assumed first trading day of each month.",
+  "The paper does not specify how to handle the first 126 days for SPY/AGG; assumed both are investable from 2005-01-01 since both were listed before 2005 and have >126 days of history by then (SPY listed 1993, AGG listed 2003-09-29).",
+  "The paper does not specify whether returns are computed from adjusted close prices including dividends; assumed yes, as adjusted close prices are used (S6.SS1.SSS0.Px1) and the backtest assumes dividends are reinvested (A4.p3).",
+  "The paper does not specify the exact FFR series frequency; assumed daily FFR from FRED, forward-filled to trading days.",
+  "The paper does not specify how to compute daily portfolio returns r_{p,t} from NAV; assumed r_{p,t} = (nav_t / nav_{t-1}) - 1.",
+  "The paper does not specify the exact method for computing LQ when fewer than 4 years are available; assumed standard 25th percentile of available annual Sharpe ratios.",
+  "The paper does not specify whether turnover is computed on rebalance days only or all days; assumed only on rebalance days (since no trading occurs otherwise).",
+  "The paper does not specify the exact timing of cash accrual vs. return drift; followed Listing 1 order: cash accrues first, then holdings drift, then NAV computed.",
+  "The paper does not specify whether the 60/40 portfolio includes cash; assumed fully invested (60% SPY + 40% AGG = 100%), with cash weight 0 throughout except for transaction cost deductions.",
+  "The paper does not specify whether transaction costs are applied on the initial purchase; assumed no initial transaction cost since initial holdings are set directly.",
+  "The paper does not specify the exact definition of 'annualized Sharpe ratio within calendar year y' for LQ; assumed computed from daily returns within that year, annualized by sqrt(252)."
+ ],
+ "open_questions": [
+  "What is the exact monthly rebalance schedule (e.g., first trading day, last trading day, or specific day of month)?",
+  "How exactly is the federal funds rate series transformed to daily values (e.g., forward-fill, interpolation)?",
+  "Are the reported metrics in Table 25 computed on the full 2005-2025 window or a subset? The table header says 'full backtest window'.",
+  "How is the universe mask applied for SPY and AGG? Both are listed before 2005, so the mask should be all ones for the entire backtest.",
+  "What is the exact definition of 'annualized Sharpe ratio within calendar year y' for LQ? Is it computed from daily returns within that year, annualized by sqrt(252)?"
+ ]
+}
