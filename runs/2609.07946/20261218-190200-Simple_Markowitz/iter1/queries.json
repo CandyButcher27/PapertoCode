@@ -1,0 +1,12 @@
+[
+ "Simple Markowitz portfolio construction EWMA alpha half-life 252 days multiplied by 21 optimization objective constraints",
+ "Markowitz portfolio optimization CVXPY Clarabel objective alpha_t w + r_mrf (1 - 1^T w) - (s/2) ||w - w_t||_1 constraints",
+ "portfolio optimization constraints non-negativity budget cap volatility cap L1 deviation 50/30/20 target weights",
+ "covariance matrix estimation annualized empirical covariance daily returns trailing 11 trading days three assets SPY AGG GLD",
+ "backtest data sources SPY AGG GLD adjusted close Yahoo Finance federal funds rate DFF core CPI CPILFESL FRED 2006 2026",
+ "trading cost model 5 basis points half-spread rebalancing portfolio value deduction optimization objective",
+ "portfolio accounting daily update V_t weights drift asset returns risk-free rate rebalance target weights turnover annualized",
+ "performance metrics CAGR annualized return volatility Sharpe ratio maximum drawdown mean drawdown turnover definitions",
+ "volatility target 7% annualized volatility-controlled portfolio scaling cash monthly rebalancing 11-day lookback",
+ "fixed-weight benchmarks 60/40 50/30/20 annual rebalancing last trading day calendar year target weights"
+]
