@@ -1,0 +1,12 @@
+[
+ "SPY buy-and-hold with 8% volatility control strategy implementation details",
+ "volatility control overlay scaling factor theta = sigma_target / sqrt(w' Sigma w) cash allocation",
+ "backtest setup daily long-only no-leverage 2005-01-01 to 2025-01-01 federal funds rate cash accrual",
+ "transaction cost model 5 bps half-spread turnover tau_t = 0.5 * ||w_t - w_pre||_1",
+ "risk model covariance estimation EWMA half-life 42 126 factor model 10 factors for volatility targeting",
+ "evaluation metrics Sharpe ratio maximum drawdown lower quartile annual Sharpe turnover definitions",
+ "asset eligibility minimum 126 trading days history listing dates tradable universe",
+ "monthly rebalancing trading frequency t_freq monthly SPY volatility control",
+ "Table 25 performance of proposed portfolios full backtest SPY buy-and-hold vc8%",
+ "volatility control strategy SPY base weights target volatility 8% realized volatility"
+]
