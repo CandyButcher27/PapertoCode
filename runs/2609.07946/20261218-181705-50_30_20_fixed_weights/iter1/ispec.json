@@ -1,0 +1,104 @@
+{
+ "objective": "Implement and backtest the 50/30/20 stock/bond/gold fixed-weight benchmark (SPY/AGG/GLD) as reported in Table 1 of the paper, using the paper's portfolio accounting, data, and metrics.",
+ "equations": [
+  "c_t = 1 - (w_spy_t + w_agg_t + w_gld_t) — cash weight is one minus the sum of noncash weights.",
+  "V_t = V_{t-1} ( sum_{i=1}^{3} w^i_{t-1} (1 + r^i_t) + c_{t-1} (1 + r^rf_t) ) — daily portfolio value update on non-rebalance days.",
+  "(w_t)_i = (V_{t-1} / V_t) w^i_{t-1} (1 + r^i_t), i=1,2,3 — drifted weights after daily returns.",
+  "\\hat{c}_t = 1 - (\\hat{w}^spy_t + \\hat{w}^agg_t + \\hat{w}^gld_t) — post-trade cash weight after rebalancing to target weights.",
+  "trading cost = (s/2) sum_{i=1}^{3} |\\hat{w}^i_t - w^i_t| V_t — rebalance trading cost deducted from cash, with s = 5 bps.",
+  "turnover = (1/2) sum_{i=1}^{3} |\\hat{w}^i_t - w^i_t| — per-rebalance turnover; annualized turnover = 252 * average daily turnover.",
+  "annualized return = CAGR from initial to final portfolio value — compound annual growth rate.",
+  "annualized volatility = std(daily returns) * sqrt(252) — annualized standard deviation of daily returns.",
+  "Sharpe ratio = CAGR of portfolio value relative to compounded federal funds rate / annualized volatility — geometric, CAGR-based Sharpe ratio.",
+  "max DD = largest percentage decline of portfolio value from its previous running peak — worst peak-to-trough loss.",
+  "mean DD = average percentage decline from the running peak over time — mean drawdown."
+ ],
+ "algorithm": [
+  "1. Load daily adjusted close prices for SPY, AGG, GLD from Yahoo Finance over Jan 1 2006 – Jan 1 2026.",
+  "2. Load the federal funds rate (FRED series DFF) and core CPI (FRED series CPILFESL) from FRED.",
+  "3. Compute daily simple returns r_t for SPY, AGG, GLD from adjusted close prices.",
+  "4. Convert the federal funds rate to a daily risk-free rate r^rf_t (per trading day).",
+  "5. Initialize portfolio value V_0 = 1 and target weights w^tgt = (0.5, 0.3, 0.2) for SPY/AGG/GLD.",
+  "6. Set initial weights w_0 = w^tgt and cash weight c_0 = 1 - 1^T w_0 = 0.",
+  "7. For each trading day t = 1, 2, ...:",
+  "   a. If t is not a rebalance day: update V_t and drifted weights w_t using the daily value and weight update equations.",
+  "   b. If t is a rebalance day (last trading day of each calendar year):",
+  "      i. First update V_t and drifted weights w_t as in step 7a.",
+  "      ii. Set target weights \\hat{w}_t = w^tgt = (0.5, 0.3, 0.2).",
+  "      iii. Compute trading cost = (s/2) sum_i |\\hat{w}^i_t - w^i_t| V_t with s = 0.0005.",
+  "      iv. Deduct trading cost from cash; recompute post-trade value and post-trade weights.",
+  "      v. Set post-trade cash weight \\hat{c}_t = 1 - 1^T \\hat{w}_t = 0.",
+  "      vi. Record turnover = (1/2) sum_i |\\hat{w}^i_t - w^i_t|.",
+  "8. After the simulation, compute performance metrics from the portfolio value time series: annualized return (CAGR), annualized volatility, Sharpe ratio, max DD, mean DD, and annualized turnover.",
+  "9. Compare the computed metrics to Table 1: Return 9.1%, Volatility 10.3%, Sharpe 0.70, Max DD 27.1%, Mean DD 3.0%, Turnover 4.0%."
+ ],
+ "data": [
+  "SPY, AGG, GLD daily adjusted close prices from Yahoo Finance, Jan 1 2006 – Jan 1 2026.",
+  "Federal funds rate (FRED series DFF), daily.",
+  "Core CPI (FRED series CPILFESL), for inflation-adjusted metrics (not needed for the 50/30/20 benchmark in Table 1)."
+ ],
+ "params": [
+  {
+   "name": "target weights w^tgt",
+   "value": "(0.5, 0.3, 0.2) for SPY/AGG/GLD",
+   "source": "Section 2.2"
+  },
+  {
+   "name": "rebalance frequency",
+   "value": "annually, on the last trading day of each calendar year",
+   "source": "Section 2.2"
+  },
+  {
+   "name": "initial portfolio value V_0",
+   "value": "1",
+   "source": "Section 2.1"
+  },
+  {
+   "name": "trading cost spread s",
+   "value": "0.0005 (5 basis points)",
+   "source": "Section 2.5, Appendix A"
+  },
+  {
+   "name": "annualization factor",
+   "value": "252",
+   "source": "Section 2.1, Section 2.6"
+  },
+  {
+   "name": "evaluation period",
+   "value": "Jan 1 2006 – Jan 1 2026",
+   "source": "Section 2.5"
+  },
+  {
+   "name": "cash weight for fixed-weight benchmark",
+   "value": "0 (no cash held)",
+   "source": "Section 2.2"
+  }
+ ],
+ "metrics": [
+  "Annualized return (CAGR) — Table 1: 9.1%",
+  "Annualized volatility — Table 1: 10.3%",
+  "Sharpe ratio (geometric, CAGR-based, excess over compounded federal funds rate) — Table 1: 0.70",
+  "Maximum drawdown — Table 1: 27.1%",
+  "Mean drawdown — Table 1: 3.0%",
+  "Annualized turnover — Table 1: 4.0%"
+ ],
+ "assumptions": [
+  "Daily risk-free rate r^rf_t is the federal funds rate expressed per trading day; the paper does not specify the exact conversion, so we assume r^rf_t = (1 + DFF_t)^(1/252) - 1 or DFF_t / 252.",
+  "The federal funds rate series DFF is annualized; the paper does not state whether it is compounded or simple, so we assume simple division by 252 for daily accrual.",
+  "Adjusted close prices already incorporate distributions; the paper uses them directly for return computation.",
+  "The last trading day of each calendar year is determined from the SPY trading calendar.",
+  "Trading costs are deducted from cash at each rebalance, and post-trade weights are recomputed using the updated portfolio value.",
+  "No cash is held in the fixed-weight benchmark, so c_t = 0 at all times.",
+  "The Sharpe ratio uses the compounded federal funds rate as the risk-free benchmark, as stated in Section 2.6.",
+  "The paper does not specify the exact method for compounding the federal funds rate over the full period; we assume daily compounding of the daily risk-free rate."
+ ],
+ "open_questions": [
+  "The paper does not specify the exact conversion from annualized federal funds rate to daily rate (simple vs. compounded).",
+  "The paper does not specify whether the federal funds rate series DFF is already in decimal form or percentage form.",
+  "The paper does not specify how to handle missing data or non-trading days in the FRED series.",
+  "The paper does not specify the exact method for computing CAGR when the portfolio value time series has non-daily frequency (it is daily here).",
+  "The paper does not specify whether the last trading day of the calendar year is based on the SPY trading calendar or the NYSE calendar; we assume SPY.",
+  "The paper does not specify the exact formula for mean drawdown; we assume it is the average of (running peak - portfolio value) / running peak over all days.",
+  "The paper does not specify whether turnover is computed on rebalance days only or all days; we assume all days with zero on non-rebalance days, as stated in Appendix A."
+ ]
+}

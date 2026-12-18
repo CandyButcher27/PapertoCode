@@ -1,0 +1,12 @@
+[
+ "50/30/20 stock bond gold fixed-weight benchmark SPY AGG GLD annual rebalancing last trading day calendar year target weights 0.5 0.3 0.2",
+ "SPY AGG GLD adjusted close Yahoo Finance federal funds rate DFF core CPI CPILFESL FRED data sources 2006 2026 backtest",
+ "portfolio accounting daily value update weight drift rebalance trading cost half-spread 5 basis points turnover annualization 252 Appendix A",
+ "fixed-weight benchmark no cash weights drift between annual rebalances last trading day of calendar year reset to target weights 60/40 50/30/20",
+ "performance metrics definitions CAGR annualized volatility Sharpe ratio compounded federal funds rate maximum drawdown mean drawdown turnover 252",
+ "Sharpe ratio geometric CAGR-based excess return over compounded federal funds rate versus conventional arithmetic mean Sharpe ratio comparison",
+ "trading cost model 5 basis points spread L1 turnover penalty optimization objective realized simulation 10 20 bp sensitivity Table 18",
+ "cash accrual federal funds rate DFF risk-free rate daily compounding 21 trading days monthly rebalance cash weight 1 minus sum risky weights",
+ "50/30/20 fixed-weight benchmark performance metrics Table 1 return 9.1% volatility 10.3% Sharpe 0.70 max drawdown 27.1% turnover 4.0%",
+ "annual rebalancing schedule last trading day of each calendar year fixed-weight benchmarks 60/40 and 50/30/20 no cash holdings between rebalances"
+]

@@ -1,0 +1,142 @@
+{
+ "arxiv_id": "2609.07946",
+ "target": "50/30/20 fixed weights",
+ "model": "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash",
+ "pass_at_1": false,
+ "valid_at_1": false,
+ "final_pass": true,
+ "iterations": 2,
+ "final_comparison": {
+  "metrics": {
+   "r": {
+    "ours": 0.0906,
+    "paper": 0.091,
+    "abs_delta": -0.0004,
+    "rel_delta": -0.0043
+   },
+   "sigma": {
+    "ours": 0.103,
+    "paper": 0.103,
+    "abs_delta": 0.0,
+    "rel_delta": 0.0003
+   },
+   "SR": {
+    "ours": 0.6975,
+    "paper": 0.7,
+    "abs_delta": -0.0025,
+    "rel_delta": -0.0036
+   },
+   "MDD": {
+    "ours": 0.2712,
+    "paper": 0.271,
+    "abs_delta": 0.0002,
+    "rel_delta": 0.0007
+   },
+   "TO": {
+    "ours": 0.0368,
+    "paper": 0.04,
+    "abs_delta": -0.0032,
+    "rel_delta": -0.0802
+   }
+  },
+  "headline": "SR",
+  "sharpe_gap": -0.0025,
+  "reproduced": true
+ },
+ "history": [
+  {
+   "iter": 1,
+   "checks": {
+    "runs": true,
+    "unit_tests": true,
+    "no_lookahead": false,
+    "reproduction": true
+   },
+   "comparison": {
+    "metrics": {
+     "r": {
+      "ours": 0.0906,
+      "paper": 0.091,
+      "abs_delta": -0.0004,
+      "rel_delta": -0.0043
+     },
+     "sigma": {
+      "ours": 0.103,
+      "paper": 0.103,
+      "abs_delta": 0.0,
+      "rel_delta": 0.0003
+     },
+     "SR": {
+      "ours": 0.6975,
+      "paper": 0.7,
+      "abs_delta": -0.0025,
+      "rel_delta": -0.0036
+     },
+     "MDD": {
+      "ours": 0.2712,
+      "paper": 0.271,
+      "abs_delta": 0.0002,
+      "rel_delta": 0.0007
+     },
+     "TO": {
+      "ours": 0.04,
+      "paper": 0.04,
+      "abs_delta": 0.0,
+      "rel_delta": 0.0005
+     }
+    },
+    "headline": "SR",
+    "sharpe_gap": -0.0025,
+    "reproduced": true
+   },
+   "feedback": "Look-ahead test failed: look-ahead: rerun on data truncated at 2017-12-28 differs from full run by 0.0333"
+  },
+  {
+   "iter": 2,
+   "checks": {
+    "runs": true,
+    "unit_tests": true,
+    "no_lookahead": true,
+    "reproduction": true
+   },
+   "comparison": {
+    "metrics": {
+     "r": {
+      "ours": 0.0906,
+      "paper": 0.091,
+      "abs_delta": -0.0004,
+      "rel_delta": -0.0043
+     },
+     "sigma": {
+      "ours": 0.103,
+      "paper": 0.103,
+      "abs_delta": 0.0,
+      "rel_delta": 0.0003
+     },
+     "SR": {
+      "ours": 0.6975,
+      "paper": 0.7,
+      "abs_delta": -0.0025,
+      "rel_delta": -0.0036
+     },
+     "MDD": {
+      "ours": 0.2712,
+      "paper": 0.271,
+      "abs_delta": 0.0002,
+      "rel_delta": 0.0007
+     },
+     "TO": {
+      "ours": 0.0368,
+      "paper": 0.04,
+      "abs_delta": -0.0032,
+      "rel_delta": -0.0802
+     }
+    },
+    "headline": "SR",
+    "sharpe_gap": -0.0025,
+    "reproduced": true
+   },
+   "feedback": ""
+  }
+ ]
+}
