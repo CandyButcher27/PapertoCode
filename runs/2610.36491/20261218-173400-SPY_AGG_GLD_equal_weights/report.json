@@ -1,0 +1,107 @@
+{
+ "arxiv_id": "2610.36491",
+ "target": "SPY/AGG/GLD equal weights",
+ "model": "deepinfra:deepseek-ai/DeepSeek-V4.1-Flash",
+ "pass_at_1": true,
+ "valid_at_1": true,
+ "final_pass": true,
+ "iterations": 1,
+ "final_comparison": {
+  "metrics": {
+   "r": {
+    "ours": 0.08,
+    "paper": 0.08,
+    "abs_delta": -0.0,
+    "rel_delta": -0.0003
+   },
+   "sigma": {
+    "ours": 0.0916,
+    "paper": 0.09,
+    "abs_delta": 0.0016,
+    "rel_delta": 0.0173
+   },
+   "MDD": {
+    "ours": 0.236,
+    "paper": 0.24,
+    "abs_delta": -0.004,
+    "rel_delta": -0.0165
+   },
+   "TO": {
+    "ours": 0.1417,
+    "paper": 0.17,
+    "abs_delta": -0.0283,
+    "rel_delta": -0.1664
+   },
+   "SR": {
+    "ours": 0.6764,
+    "paper": 0.68,
+    "abs_delta": -0.0036,
+    "rel_delta": -0.0053
+   },
+   "LQ": {
+    "ours": 0.505,
+    "paper": 0.49,
+    "abs_delta": 0.015,
+    "rel_delta": 0.0306
+   }
+  },
+  "headline": "SR",
+  "sharpe_gap": -0.0036,
+  "reproduced": true
+ },
+ "history": [
+  {
+   "iter": 1,
+   "checks": {
+    "runs": true,
+    "unit_tests": true,
+    "no_lookahead": true,
+    "reproduction": true
+   },
+   "comparison": {
+    "metrics": {
+     "r": {
+      "ours": 0.08,
+      "paper": 0.08,
+      "abs_delta": -0.0,
+      "rel_delta": -0.0003
+     },
+     "sigma": {
+      "ours": 0.0916,
+      "paper": 0.09,
+      "abs_delta": 0.0016,
+      "rel_delta": 0.0173
+     },
+     "MDD": {
+      "ours": 0.236,
+      "paper": 0.24,
+      "abs_delta": -0.004,
+      "rel_delta": -0.0165
+     },
+     "TO": {
+      "ours": 0.1417,
+      "paper": 0.17,
+      "abs_delta": -0.0283,
+      "rel_delta": -0.1664
+     },
+     "SR": {
+      "ours": 0.6764,
+      "paper": 0.68,
+      "abs_delta": -0.0036,
+      "rel_delta": -0.0053
+     },
+     "LQ": {
+      "ours": 0.505,
+      "paper": 0.49,
+      "abs_delta": 0.015,
+      "rel_delta": 0.0306
+     }
+    },
+    "headline": "SR",
+    "sharpe_gap": -0.0036,
+    "reproduced": true
+   },
+   "feedback": ""
+  }
+ ]
+}

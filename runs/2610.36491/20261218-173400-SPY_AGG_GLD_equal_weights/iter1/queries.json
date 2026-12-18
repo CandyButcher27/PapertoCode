@@ -1,0 +1,12 @@
+[
+ "SPY AGG GLD equal weights portfolio backtest 2005 2025 monthly rebalancing 5 bps spread",
+ "equal weight portfolio construction w = 1/n fixed weights rebalancing rule monthly trading frequency",
+ "backtest loop daily holdings cash federal funds rate transaction cost turnover 5 bps half spread",
+ "asset eligibility minimum 126 trading days history listing dates tradable universe",
+ "evaluation metrics annualized geometric excess return volatility maximum drawdown Sharpe ratio lower quartile turnover",
+ "data sources yfinance adjusted close prices FRED federal funds rate fredapi",
+ "SPY AGG GLD 30/40/30 allocation sweep 10% increments Sharpe ratio maximum drawdown",
+ "volatility control overlay 8% target scaling theta = sigma_target / sqrt(w' Sigma w) cash residual",
+ "risk model covariance estimation rolling window EWMA factor model parameters L=126 H_var=42 H_cov=126 k=10",
+ "60/40 benchmark SPY AGG performance Sharpe 0.51 maximum drawdown 0.36"
+]
