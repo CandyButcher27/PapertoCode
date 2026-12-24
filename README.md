@@ -1,5 +1,9 @@
 # PapertoCode
 
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&duration=3000&pause=1000&color=58A6FF&center=true&vCenter=true&width=600&lines=arXiv+paper+in%2C+backtested+code+out;Read+the+paper.+Write+the+strategy.;Backtest+it.+Check+for+look-ahead.;Can+an+LLM+reproduce+the+Sharpe+ratio%3F" alt="arXiv paper in, backtested code out" />
+</p>
+
 PapertoCode reads a quantitative finance paper from arXiv, writes Python code that implements one of its strategies, backtests that code, and scores how closely the result matches the numbers the paper reports.
 
 It answers one question per run: given only the paper, can an LLM reproduce the paper's reported performance?
